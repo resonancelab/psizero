@@ -1,11 +1,20 @@
 import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { z } from 'zod';
+import { BaseDialog } from "@/components/ui/BaseDialog";
 import { useOrganizationContext } from "@/contexts/OrganizationContext";
+import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
+import { Input } from "./ui/input";
+import { Textarea } from "./ui/textarea";
+import { Label } from "./ui/label";
+
+const organizationSchema = z.object({
+  name: z.string().min(1, 'Organization name is required'),
+  slug: z.string().min(1, 'Slug is required').regex(/^[a-z0-9-]+$/, 'Slug can only contain lowercase letters, numbers, and hyphens'),
+  description: z.string().optional(),
+});
+
+type OrganizationFormData = z.infer<typeof organizationSchema>;
 
 interface CreateOrganizationDialogProps {
   children?: React.ReactNode;
@@ -13,66 +22,46 @@ interface CreateOrganizationDialogProps {
 
 export function CreateOrganizationDialog({ children }: CreateOrganizationDialogProps) {
   const [open, setOpen] = useState(false);
-  const [name, setName] = useState("");
-  const [slug, setSlug] = useState("");
-  const [description, setDescription] = useState("");
-  const [isCreating, setIsCreating] = useState(false);
   const { createOrganization } = useOrganizationContext();
 
-  // Auto-generate slug from name
-  const handleNameChange = (value: string) => {
-    setName(value);
-    setSlug(value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsCreating(true);
-
-    const result = await createOrganization(name, slug, description);
-    
+  const onSubmit = async (data: OrganizationFormData) => {
+    const result = await createOrganization(data.name, data.slug, data.description);
     if (result.success) {
       setOpen(false);
-      setName("");
-      setSlug("");
-      setDescription("");
     }
-    
-    setIsCreating(false);
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {children || (
-          <Button>
-            <Plus className="h-4 w-4 mr-2" />
-            Create Organization
-          </Button>
-        )}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>Create Organization</DialogTitle>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
+    <BaseDialog
+      open={open}
+      onOpenChange={setOpen}
+      title="Create Organization"
+      trigger={children || (
+        <Button>
+          <Plus className="h-4 w-4 mr-2" />
+          Create Organization
+        </Button>
+      )}
+      schema={organizationSchema}
+      onSubmit={onSubmit}
+      submitText="Create Organization"
+    >
+      {(form) => (
+        <>
           <div className="space-y-2">
             <Label htmlFor="name">Organization Name</Label>
             <Input
               id="name"
-              value={name}
-              onChange={(e) => handleNameChange(e.target.value)}
+              {...form.register("name")}
               placeholder="Acme Inc."
               required
             />
           </div>
-          
           <div className="space-y-2">
             <Label htmlFor="slug">Slug</Label>
             <Input
               id="slug"
-              value={slug}
-              onChange={(e) => setSlug(e.target.value)}
+              {...form.register("slug")}
               placeholder="acme-inc"
               pattern="[a-z0-9-]+"
               required
@@ -81,32 +70,17 @@ export function CreateOrganizationDialog({ children }: CreateOrganizationDialogP
               Used in URLs and API endpoints
             </p>
           </div>
-          
           <div className="space-y-2">
             <Label htmlFor="description">Description (Optional)</Label>
             <Textarea
               id="description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              {...form.register("description")}
               placeholder="Brief description of your organization..."
               rows={3}
             />
           </div>
-
-          <div className="flex justify-end space-x-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={isCreating}>
-              {isCreating ? "Creating..." : "Create Organization"}
-            </Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
+        </>
+      )}
+    </BaseDialog>
   );
 }

@@ -1,6 +1,5 @@
-import PageLayout from "@/components/layout/PageLayout";
-import Section from "@/components/layout/Section";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { StandardPage } from "@/components/layout/StandardPage";
+import { StandardCard } from "@/components/ui/StandardCard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -46,98 +45,61 @@ const GettingStarted = () => {
   const progressPercentage = (completedSteps / steps.length) * 100;
 
   return (
-    <PageLayout>
-      <Section padding="lg">
-        <div className="max-w-4xl mx-auto">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-foreground mb-2">
-              Getting Started with APIFlow
-            </h1>
-            <p className="text-muted-foreground">
-              Follow these steps to get up and running with our API platform
-            </p>
-          </div>
+    <StandardPage
+      title="Getting Started with APIFlow"
+      description="Follow these steps to get up and running with our API platform"
+    >
+      <div className="mb-8">
+        <StandardCard
+          title="Your Progress"
+          description="Complete these steps to get the most out of APIFlow"
+          badge={{ text: `${completedSteps}/${steps.length} Complete`, variant: "secondary" }}
+        >
+          <Progress value={progressPercentage} className="h-2" />
+        </StandardCard>
+      </div>
 
-          <div className="mb-8">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center justify-between">
-                  Your Progress
-                  <Badge variant="secondary">
-                    {completedSteps}/{steps.length} Complete
-                  </Badge>
-                </CardTitle>
-                <CardDescription>
-                  Complete these steps to get the most out of APIFlow
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Progress value={progressPercentage} className="h-2" />
-              </CardContent>
-            </Card>
-          </div>
+      <div className="space-y-6">
+        {steps.map((step, index) => {
+          const Icon = step.icon;
+          return (
+            <StandardCard
+              key={step.id}
+              title={`Step ${step.id}: ${step.title}`}
+              description={step.description}
+              icon={step.completed ? CheckCircle : Circle}
+              className={step.completed ? "border-api-success/50" : ""}
+              actions={
+                <Button 
+                  variant={step.completed ? "outline" : "default"}
+                  size="sm"
+                >
+                  {step.completed ? "Done" : step.action}
+                </Button>
+              }
+            >
+              <></>
+            </StandardCard>
+          );
+        })}
+      </div>
 
-          <div className="space-y-6">
-            {steps.map((step, index) => {
-              const Icon = step.icon;
-              return (
-                <Card key={step.id} className={step.completed ? "border-api-success/50" : ""}>
-                  <CardHeader>
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-start gap-4">
-                        <div className="flex-shrink-0">
-                          {step.completed ? (
-                            <CheckCircle className="h-6 w-6 text-api-success" />
-                          ) : (
-                            <Circle className="h-6 w-6 text-muted-foreground" />
-                          )}
-                        </div>
-                        <div className="flex-1">
-                          <div className="flex items-center gap-3 mb-2">
-                            <Icon className="h-5 w-5 text-api-secondary" />
-                            <CardTitle className="text-lg">
-                              Step {step.id}: {step.title}
-                            </CardTitle>
-                          </div>
-                          <CardDescription className="text-base">
-                            {step.description}
-                          </CardDescription>
-                        </div>
-                      </div>
-                      <Button 
-                        variant={step.completed ? "outline" : "default"}
-                        size="sm"
-                      >
-                        {step.completed ? "Done" : step.action}
-                      </Button>
-                    </div>
-                  </CardHeader>
-                </Card>
-              );
-            })}
+      <div className="mt-12 text-center">
+        <StandardCard title="Need Help?">
+          <p className="text-muted-foreground mb-4">
+            Our support team is here to help you succeed
+          </p>
+          <div className="flex justify-center gap-3">
+            <Button variant="outline">
+              View Documentation
+            </Button>
+            <Button>
+              Contact Support
+            </Button>
           </div>
-
-          <div className="mt-12 text-center">
-            <Card>
-              <CardContent className="pt-6">
-                <h3 className="text-xl font-semibold mb-2">Need Help?</h3>
-                <p className="text-muted-foreground mb-4">
-                  Our support team is here to help you succeed
-                </p>
-                <div className="flex justify-center gap-3">
-                  <Button variant="outline">
-                    View Documentation
-                  </Button>
-                  <Button>
-                    Contact Support
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </Section>
-    </PageLayout>
+        </StandardCard>
+      </div>
+    </StandardPage>
   );
 };
 

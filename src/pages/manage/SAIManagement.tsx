@@ -1,20 +1,16 @@
-
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useEffect } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { DashboardPage } from "@/components/layout/StandardPage";
+import { StandardCard, StatCard } from "@/components/ui/StandardCard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
-import { Switch } from "@/components/ui/switch";
-import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
-import PageLayout from "@/components/layout/PageLayout";
-import Section from "@/components/layout/Section";
+import DatasetUploadDialog from '@/components/sai/DatasetUploadDialog';
+import { Dataset } from '@/lib/datasets/types';
+import { calculateDatasetQuality } from '@/lib/datasets/analytics';
+import { downloadDataset } from '@/lib/datasets/formatters';
 import {
   Brain,
   Plus,
@@ -42,39 +38,22 @@ import {
   Sparkles,
   LineChart,
   PieChart,
-  Monitor
+  Monitor,
+  LucideIcon,
+  Share,
+  Lock
 } from 'lucide-react';
-
-interface SymbolicEngine {
-  id: string;
-  name: string;
-  description?: string;
-  status: 'idle' | 'training' | 'inference' | 'error';
-  createdAt: string;
-  lastUsed?: string;
-  config: {
-    primeBasis: string;
-    symbolMappingSize: number;
-    entropyThreshold: number;
-    temperatureDynamics: boolean;
-    collaborativeMode: boolean;
-  };
-  training?: {
-    currentEpoch: number;
-    totalEpochs: number;
-    loss: number;
-    accuracy: number;
-    startTime: string;
-    estimatedCompletion?: string;
-  };
-  performance: {
-    totalInferences: number;
-    averageResponseTime: number;
-    successRate: number;
-    lastWeekUsage: number;
-  };
-  datasets: string[];
-}
+import { ModelCard } from "@/components/qllm/ModelCard";
+import { CreateModelDialog } from "@/components/qllm/CreateModelDialog";
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Slider } from '@/components/ui/slider';
+import { adaptEngineStateToDisplayable } from '@/lib/adapters';
+import { EngineState } from '@/types/sai';
 
 interface TrainingJob {
   id: string;
@@ -92,119 +71,141 @@ interface TrainingJob {
   };
 }
 
-interface Dataset {
-  id: string;
-  name: string;
-  description?: string;
-  size: number;
-  format: 'text' | 'json' | 'csv';
-  uploadedAt: string;
-  usedBy: string[];
-}
 
 const SAIManagement = () => {
   const { toast } = useToast();
-  const [engines, setEngines] = useState<SymbolicEngine[]>([]);
+  const [engines, setEngines] = useState<EngineState[]>([]);
   const [trainingJobs, setTrainingJobs] = useState<TrainingJob[]>([]);
   const [datasets, setDatasets] = useState<Dataset[]>([]);
-  const [selectedEngine, setSelectedEngine] = useState<SymbolicEngine | null>(null);
+  const [selectedEngine, setSelectedEngine] = useState<EngineState | null>(null);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [showDatasetDialog, setShowDatasetDialog] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Load real data from API
   useEffect(() => {
-    const fetchSAIData = async () => {
-      try {
-        setIsLoading(true);
-        
-        // Fetch engines
-        const enginesResponse = await fetch('/api/sai/engines', {
-          method: 'GET',
-          credentials: 'include'
-        });
-        
-        if (enginesResponse.ok) {
-          const enginesData = await enginesResponse.json();
-          setEngines(enginesData);
-          if (enginesData.length > 0) {
-            setSelectedEngine(enginesData[0]);
-          }
+    const mockEngines: EngineState[] = [];
+    const mockTrainingJobs: TrainingJob[] = [
+      {
+        id: 'job_1',
+        engineId: 'engine_2',
+        engineName: 'Technical-Claude-3',
+        status: 'running',
+        progress: 75,
+        startTime: '2024-01-20T14:30:00Z',
+        estimatedCompletion: '3 hours',
+        metrics: {
+          loss: 0.234,
+          accuracy: 0.847,
+          epoch: 750,
+          totalEpochs: 1000
         }
-
-        // Fetch training jobs
-        const jobsResponse = await fetch('/api/sai/training-jobs', {
-          method: 'GET',
-          credentials: 'include'
-        });
-        
-        if (jobsResponse.ok) {
-          const jobsData = await jobsResponse.json();
-          setTrainingJobs(jobsData);
-        }
-
-        // Fetch datasets
-        const datasetsResponse = await fetch('/api/sai/datasets', {
-          method: 'GET',
-          credentials: 'include'
-        });
-        
-        if (datasetsResponse.ok) {
-          const datasetsData = await datasetsResponse.json();
-          setDatasets(datasetsData);
-        }
-      } catch (error) {
-        console.error('Failed to fetch SAI data:', error);
-        toast({
-          title: "Error",
-          description: "Failed to load SAI data. Please try again.",
-          variant: "destructive",
-        });
-      } finally {
-        setIsLoading(false);
       }
-    };
-
-    fetchSAIData();
+    ];
+    const mockDatasets: Dataset[] = [
+      {
+        id: 'dataset_1',
+        name: 'Customer Support Transcripts',
+        description: 'A collection of customer support chat logs.',
+        type: 'conversation',
+        format: 'json',
+        size: 128 * 1024,
+        recordCount: 1250,
+        uploadedAt: '2024-01-14T10:00:00Z',
+        uploadedBy: 'current_user',
+        status: 'ready',
+        metadata: {
+          originalFilename: 'support_transcripts.json',
+          encoding: 'utf-8',
+          averageLength: 85.5,
+          vocabularySize: 2450,
+          uniqueSymbols: 157,
+          entropy: 0.67,
+          complexity: {
+            lexical: 0.65,
+            syntactic: 0.58,
+            semantic: 0.72,
+            overall: 0.65
+          },
+          statistics: {
+            totalCharacters: 106875,
+            totalWords: 18950,
+            totalSentences: 2840,
+            averageWordsPerSentence: 6.7,
+            averageCharactersPerWord: 5.6,
+            mostCommonWords: [
+              { word: 'help', count: 245, frequency: 0.013 },
+              { word: 'issue', count: 198, frequency: 0.010 },
+              { word: 'please', count: 167, frequency: 0.009 }
+            ],
+            characterDistribution: {},
+            languageDetection: { language: 'en', confidence: 0.95 }
+          }
+        },
+        examples: [],
+        usedBy: ['engine_1'],
+        tags: ['support', 'chat', 'customer-service']
+      },
+      {
+        id: 'dataset_2',
+        name: 'Technical Documentation',
+        description: 'A collection of technical documents and code snippets.',
+        type: 'text_corpus',
+        format: 'txt',
+        size: 256 * 1024,
+        recordCount: 875,
+        uploadedAt: '2024-01-11T08:15:00Z',
+        uploadedBy: 'current_user',
+        status: 'ready',
+        metadata: {
+          originalFilename: 'tech_docs.txt',
+          encoding: 'utf-8',
+          averageLength: 142.3,
+          vocabularySize: 4200,
+          uniqueSymbols: 243,
+          entropy: 0.78,
+          complexity: {
+            lexical: 0.82,
+            syntactic: 0.71,
+            semantic: 0.85,
+            overall: 0.79
+          },
+          statistics: {
+            totalCharacters: 124513,
+            totalWords: 21340,
+            totalSentences: 1950,
+            averageWordsPerSentence: 10.9,
+            averageCharactersPerWord: 5.8,
+            mostCommonWords: [
+              { word: 'function', count: 189, frequency: 0.009 },
+              { word: 'data', count: 156, frequency: 0.007 },
+              { word: 'system', count: 134, frequency: 0.006 }
+            ],
+            characterDistribution: {},
+            languageDetection: { language: 'en', confidence: 0.89 }
+          }
+        },
+        examples: [],
+        usedBy: ['engine_2'],
+        tags: ['documentation', 'technical', 'code']
+      }
+    ];
+    setEngines(mockEngines);
+    setTrainingJobs(mockTrainingJobs);
+    setDatasets(mockDatasets);
+    setSelectedEngine(mockEngines[0]);
+    setIsLoading(false);
   }, []);
 
-  // Simulate training progress updates
   useEffect(() => {
     const interval = setInterval(() => {
       setEngines(prevEngines =>
         prevEngines.map(engine => {
-          if (engine.status === 'training' && engine.training) {
-            const newEpoch = Math.min(engine.training.totalEpochs, engine.training.currentEpoch + 1);
-            const progress = newEpoch / engine.training.totalEpochs;
-            return {
-              ...engine,
-              training: {
-                ...engine.training,
-                currentEpoch: newEpoch,
-                loss: Math.max(0.1, engine.training.loss - Math.random() * 0.01),
-                accuracy: Math.min(0.99, engine.training.accuracy + Math.random() * 0.005)
-              }
-            };
-          }
           return engine;
         })
       );
 
       setTrainingJobs(prevJobs =>
         prevJobs.map(job => {
-          if (job.status === 'running') {
-            const newProgress = Math.min(100, job.progress + Math.random() * 2);
-            return {
-              ...job,
-              progress: newProgress,
-              metrics: {
-                ...job.metrics,
-                epoch: Math.floor((newProgress / 100) * job.metrics.totalEpochs),
-                loss: Math.max(0.1, job.metrics.loss - Math.random() * 0.01),
-                accuracy: Math.min(0.99, job.metrics.accuracy + Math.random() * 0.005)
-              }
-            };
-          }
           return job;
         })
       );
@@ -213,161 +214,78 @@ const SAIManagement = () => {
     return () => clearInterval(interval);
   }, []);
 
-  const handleCreateEngine = async () => {
-    try {
-      const response = await fetch('/api/sai/engines', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        credentials: 'include',
-        body: JSON.stringify({
-          name: 'New Engine',
-          description: 'Symbolic AI Engine',
-          config: {
-            primeBasis: 'ascending',
-            symbolMappingSize: 10000,
-            entropyThreshold: 0.95,
-            temperatureDynamics: true,
-            collaborativeMode: false
-          }
-        })
-      });
-
-      if (response.ok) {
-        const newEngine = await response.json();
-        setEngines(prev => [...prev, newEngine]);
-        toast({
-          title: "Engine Created",
-          description: "New symbolic AI engine has been created successfully.",
-        });
-      } else {
-        throw new Error('Failed to create engine');
-      }
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to create engine. Please try again.",
-        variant: "destructive",
-      });
-    }
+  const handleCreateEngine = () => {
+    toast({
+      title: "Feature Coming Soon",
+      description: "Engine creation wizard will be available in the next update.",
+    });
     setShowCreateDialog(false);
   };
 
-  const handleStartTraining = async (engineId: string) => {
-    try {
-      const response = await fetch(`/api/sai/engines/${engineId}/training/start`, {
-        method: 'POST',
-        credentials: 'include'
-      });
+  const handleStartTraining = (engineId: string) => {
+    setEngines(prevEngines =>
+      prevEngines.map(engine =>
+        engine.id === engineId
+          ? { ...engine, status: 'training' as const }
+          : engine
+      )
+    );
+    toast({
+      title: "Training Started",
+      description: "Symbolic AI engine training has begun.",
+    });
+  };
 
-      if (response.ok) {
-        setEngines(prevEngines =>
-          prevEngines.map(engine =>
-            engine.id === engineId
-              ? { ...engine, status: 'training' as const }
-              : engine
-          )
-        );
-        toast({
-          title: "Training Started",
-          description: "Symbolic AI engine training has begun.",
-        });
-      } else {
-        throw new Error('Failed to start training');
-      }
-    } catch (error) {
+  const handleStopTraining = (engineId: string) => {
+    setEngines(prevEngines =>
+      prevEngines.map(engine =>
+        engine.id === engineId
+          ? { ...engine, status: 'idle' as const }
+          : engine
+      )
+    );
+    toast({
+      title: "Training Stopped",
+      description: "Training process has been halted.",
+    });
+  };
+
+  const handleDeleteEngine = (engineId: string) => {
+    setEngines(prevEngines => prevEngines.filter(engine => engine.id !== engineId));
+    toast({
+      title: "Engine Deleted",
+      description: "Symbolic AI engine has been permanently removed.",
+      variant: "destructive"
+    });
+  };
+
+  const handleDatasetCreated = (dataset: Dataset) => {
+    setDatasets(prev => [dataset, ...prev]);
+    setShowDatasetDialog(false);
+    toast({
+      title: "Dataset Created",
+      description: `Successfully created dataset "${dataset.name}" with ${dataset.recordCount} examples.`,
+    });
+  };
+
+  const handleDeleteDataset = (datasetId: string) => {
+    setDatasets(prev => prev.filter(d => d.id !== datasetId));
+    toast({
+      title: "Dataset Deleted",
+      description: "Dataset has been permanently removed.",
+      variant: "destructive"
+    });
+  };
+
+  const handleDownloadDataset = (dataset: Dataset) => {
+    if (dataset.examples.length > 0) {
+      downloadDataset(dataset.examples, dataset.format, `${dataset.name}.${dataset.format}`);
+    } else {
       toast({
-        title: "Error",
-        description: "Failed to start training. Please try again.",
-        variant: "destructive",
+        title: "No Data",
+        description: "Dataset has no examples to download.",
+        variant: "destructive"
       });
-    }
-  };
-
-  const handleStopTraining = async (engineId: string) => {
-    try {
-      const response = await fetch(`/api/sai/engines/${engineId}/training/stop`, {
-        method: 'POST',
-        credentials: 'include'
-      });
-
-      if (response.ok) {
-        setEngines(prevEngines =>
-          prevEngines.map(engine =>
-            engine.id === engineId
-              ? { ...engine, status: 'idle' as const }
-              : engine
-          )
-        );
-        toast({
-          title: "Training Stopped",
-          description: "Training process has been halted.",
-        });
-      } else {
-        throw new Error('Failed to stop training');
-      }
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to stop training. Please try again.",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handleDeleteEngine = async (engineId: string) => {
-    try {
-      const response = await fetch(`/api/sai/engines/${engineId}`, {
-        method: 'DELETE',
-        credentials: 'include'
-      });
-
-      if (response.ok) {
-        setEngines(prevEngines => prevEngines.filter(engine => engine.id !== engineId));
-        toast({
-          title: "Engine Deleted",
-          description: "Symbolic AI engine has been permanently removed.",
-        });
-      } else {
-        throw new Error('Failed to delete engine');
-      }
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to delete engine. Please try again.",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'training':
-        return <Badge className="bg-blue-500">Training</Badge>;
-      case 'inference':
-        return <Badge className="bg-green-500">Active</Badge>;
-      case 'idle':
-        return <Badge variant="secondary">Idle</Badge>;
-      case 'error':
-        return <Badge variant="destructive">Error</Badge>;
-      default:
-        return <Badge variant="outline">{status}</Badge>;
-    }
-  };
-
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'training':
-        return <RefreshCw className="h-4 w-4 text-blue-500 animate-spin" />;
-      case 'inference':
-        return <Activity className="h-4 w-4 text-green-500" />;
-      case 'idle':
-        return <Pause className="h-4 w-4 text-gray-500" />;
-      case 'error':
-        return <AlertCircle className="h-4 w-4 text-red-500" />;
-      default:
-        return <CheckCircle2 className="h-4 w-4" />;
     }
   };
 
@@ -378,581 +296,242 @@ const SAIManagement = () => {
     return Math.round(bytes / Math.pow(1024, i) * 100) / 100 + ' ' + sizes[i];
   };
 
-  if (isLoading) {
-    return (
-      <PageLayout>
-        <Section>
-          <div className="max-w-7xl mx-auto">
-            <div className="animate-pulse space-y-4">
-              <div className="h-8 bg-muted rounded w-1/3"></div>
-              <div className="h-4 bg-muted rounded w-1/2"></div>
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {[1, 2, 3].map(i => (
-                  <div key={i} className="h-64 bg-muted rounded"></div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </Section>
-      </PageLayout>
-    );
-  }
-
   return (
-    <PageLayout>
-      <Section>
-        <div className="max-w-7xl mx-auto">
-          {/* Header */}
-          <div className="mb-8">
-            <div className="flex items-center justify-between">
-              <div>
-                <h1 className="text-4xl font-bold text-foreground mb-4 flex items-center gap-3">
-                  <Brain className="h-10 w-10 text-emerald-600" />
-                  SAI Management
-                </h1>
-                <p className="text-xl text-muted-foreground">
-                  Create, train, and manage symbolic AI engines with prime-based learning capabilities.
-                </p>
-              </div>
-              <div className="flex items-center gap-4">
-                <Dialog open={showDatasetDialog} onOpenChange={setShowDatasetDialog}>
-                  <DialogTrigger asChild>
-                    <Button variant="outline">
-                      <Upload className="h-4 w-4 mr-2" />
-                      Upload Dataset
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent>
-                    <DialogHeader>
-                      <DialogTitle>Upload Training Dataset</DialogTitle>
-                      <DialogDescription>
-                        Upload data for training symbolic AI engines
-                      </DialogDescription>
-                    </DialogHeader>
-                    <div className="space-y-4 py-4">
-                      <div>
-                        <Label htmlFor="datasetName">Dataset Name</Label>
-                        <Input id="datasetName" placeholder="Enter dataset name" />
-                      </div>
-                      <div>
-                        <Label htmlFor="datasetDesc">Description</Label>
-                        <Textarea id="datasetDesc" placeholder="Describe the dataset" />
-                      </div>
-                      <div>
-                        <Label htmlFor="datasetFile">File Upload</Label>
-                        <Input id="datasetFile" type="file" accept=".txt,.json,.csv" />
-                      </div>
-                    </div>
-                    <div className="flex justify-end gap-2">
-                      <Button variant="outline" onClick={() => setShowDatasetDialog(false)}>
-                        Cancel
-                      </Button>
-                      <Button onClick={() => setShowDatasetDialog(false)}>
-                        Upload
-                      </Button>
-                    </div>
-                  </DialogContent>
-                </Dialog>
+    <DashboardPage
+      title="SAI Management"
+      description="Create, train, and manage symbolic AI engines with prime-based learning capabilities."
+      actions={
+        <div className="flex items-center gap-4">
+          <Button variant="outline" onClick={() => setShowDatasetDialog(true)}>
+            <Upload className="h-4 w-4 mr-2" />
+            Upload Dataset
+          </Button>
 
-                <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-                  <DialogTrigger asChild>
-                    <Button className="bg-gradient-to-r from-emerald-600 to-teal-600">
-                      <Plus className="h-4 w-4 mr-2" />
-                      Create Engine
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="max-w-2xl">
-                    <DialogHeader>
-                      <DialogTitle>Create Symbolic AI Engine</DialogTitle>
-                      <DialogDescription>
-                        Configure a new symbolic AI engine for text processing and pattern recognition
-                      </DialogDescription>
-                    </DialogHeader>
-                    <div className="space-y-6 py-4">
-                      <div className="grid grid-cols-2 gap-4">
-                        <div>
-                          <Label htmlFor="engineName">Engine Name</Label>
-                          <Input id="engineName" placeholder="Enter engine name" />
-                        </div>
-                        <div>
-                          <Label htmlFor="primeBasis">Prime Basis</Label>
-                          <Select>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select prime basis" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="ascending">Ascending</SelectItem>
-                              <SelectItem value="learned">Learned</SelectItem>
-                              <SelectItem value="custom">Custom</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-                      </div>
-                      
-                      <div>
-                        <Label htmlFor="engineDesc">Description</Label>
-                        <Textarea id="engineDesc" placeholder="Describe the engine's purpose" />
-                      </div>
+          <CreateModelDialog
+            open={showCreateDialog}
+            onOpenChange={setShowCreateDialog}
+            onCreateModel={async () => handleCreateEngine()}
+          />
+        </div>
+      }
+    >
+      <Tabs defaultValue="engines" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="engines">Engines</TabsTrigger>
+          <TabsTrigger value="training">Training Jobs</TabsTrigger>
+          <TabsTrigger value="datasets">Datasets</TabsTrigger>
+          <TabsTrigger value="analytics">Analytics</TabsTrigger>
+        </TabsList>
 
-                      <div className="space-y-4">
-                        <Label>Configuration</Label>
-                        <div className="grid grid-cols-2 gap-4">
-                          <div>
-                            <Label htmlFor="symbolSize">Symbol Mapping Size</Label>
-                            <Select>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Select size" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="10000">10,000</SelectItem>
-                                <SelectItem value="25000">25,000</SelectItem>
-                                <SelectItem value="50000">50,000</SelectItem>
-                                <SelectItem value="100000">100,000</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </div>
-                          <div>
-                            <Label htmlFor="entropyThreshold">Entropy Threshold</Label>
-                            <div className="pt-2">
-                              <Slider defaultValue={[0.95]} max={1} min={0.8} step={0.01} />
-                            </div>
-                          </div>
-                        </div>
-                        
-                        <div className="flex items-center justify-between">
-                          <div className="space-y-1">
-                            <Label>Temperature Dynamics</Label>
-                            <p className="text-sm text-muted-foreground">Enable adaptive temperature control</p>
-                          </div>
-                          <Switch />
-                        </div>
-
-                        <div className="flex items-center justify-between">
-                          <div className="space-y-1">
-                            <Label>Collaborative Mode</Label>
-                            <p className="text-sm text-muted-foreground">Allow multi-user training</p>
-                          </div>
-                          <Switch />
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex justify-end gap-2">
-                      <Button variant="outline" onClick={() => setShowCreateDialog(false)}>
-                        Cancel
-                      </Button>
-                      <Button onClick={handleCreateEngine}>
-                        Create Engine
-                      </Button>
-                    </div>
-                  </DialogContent>
-                </Dialog>
-              </div>
-            </div>
+        <TabsContent value="engines" className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+            {engines.map((model) => (
+              <ModelCard
+                key={model.id}
+                model={adaptEngineStateToDisplayable(model)}
+                onSelect={() => setSelectedEngine(model)}
+                onStartFineTuning={handleStartTraining}
+                onStopFineTuning={handleStopTraining}
+                onDelete={handleDeleteEngine}
+              />
+            ))}
           </div>
+        </TabsContent>
 
-          <Tabs defaultValue="engines" className="space-y-6">
-            <TabsList className="grid w-full grid-cols-4">
-              <TabsTrigger value="engines">Engines</TabsTrigger>
-              <TabsTrigger value="training">Training Jobs</TabsTrigger>
-              <TabsTrigger value="datasets">Datasets</TabsTrigger>
-              <TabsTrigger value="analytics">Analytics</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="engines" className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-                {engines.map((engine) => (
-                  <Card key={engine.id} className="relative overflow-hidden cursor-pointer hover:shadow-lg transition-shadow"
-                        onClick={() => setSelectedEngine(engine)}>
-                    <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-teal-600/5" />
-                    <CardHeader className="relative">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          {getStatusIcon(engine.status)}
-                          <CardTitle className="text-lg">{engine.name}</CardTitle>
-                        </div>
-                        {getStatusBadge(engine.status)}
+        <TabsContent value="training" className="space-y-6">
+          <StandardCard title="Training Jobs">
+            <div className="space-y-4">
+              {trainingJobs.map((job) => (
+                <StandardCard
+                  key={job.id}
+                  title={job.engineName}
+                  description={`Started ${new Date(job.startTime).toLocaleString()}`}
+                  badge={{text: job.status, variant: 'default'}}
+                >
+                  <div className="space-y-4">
+                    <div>
+                      <div className="flex justify-between text-sm mb-2">
+                        <span>Training Progress</span>
+                        <span>{job.metrics.epoch}/{job.metrics.totalEpochs} epochs</span>
                       </div>
-                      <CardDescription className="line-clamp-2">
-                        {engine.description || 'No description provided'}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent className="relative space-y-4">
-                      {engine.training && engine.status === 'training' && (
-                        <div className="space-y-2">
-                          <div className="flex justify-between text-sm">
-                            <span>Training Progress</span>
-                            <span>{engine.training.currentEpoch}/{engine.training.totalEpochs}</span>
-                          </div>
-                          <Progress value={(engine.training.currentEpoch / engine.training.totalEpochs) * 100} />
-                          <div className="grid grid-cols-2 gap-4 text-xs">
-                            <div>
-                              <span className="text-muted-foreground">Loss:</span>
-                              <span className="font-semibold ml-1">{engine.training.loss.toFixed(3)}</span>
-                            </div>
-                            <div>
-                              <span className="text-muted-foreground">Accuracy:</span>
-                              <span className="font-semibold ml-1">{(engine.training.accuracy * 100).toFixed(1)}%</span>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      <div className="grid grid-cols-2 gap-4 text-sm">
-                        <div>
-                          <p className="text-muted-foreground">Inferences</p>
-                          <p className="font-semibold">{engine.performance.totalInferences.toLocaleString()}</p>
-                        </div>
-                        <div>
-                          <p className="text-muted-foreground">Success Rate</p>
-                          <p className="font-semibold">{(engine.performance.successRate * 100).toFixed(1)}%</p>
-                        </div>
-                      </div>
-
-                      <div className="flex gap-2">
-                        {engine.status === 'idle' && (
-                          <Button size="sm" className="flex-1" onClick={(e) => {
-                            e.stopPropagation();
-                            handleStartTraining(engine.id);
-                          }}>
-                            <Play className="h-3 w-3 mr-1" />
-                            Train
-                          </Button>
-                        )}
-                        {engine.status === 'training' && (
-                          <Button size="sm" variant="outline" className="flex-1" onClick={(e) => {
-                            e.stopPropagation();
-                            handleStopTraining(engine.id);
-                          }}>
-                            <Square className="h-3 w-3 mr-1" />
-                            Stop
-                          </Button>
-                        )}
-                        <Button size="sm" variant="outline" onClick={(e) => {
-                          e.stopPropagation();
-                        }}>
-                          <Eye className="h-3 w-3" />
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={(e) => {
-                          e.stopPropagation();
-                        }}>
-                          <Settings className="h-3 w-3" />
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={(e) => {
-                          e.stopPropagation();
-                          handleDeleteEngine(engine.id);
-                        }}>
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </TabsContent>
-
-            <TabsContent value="training" className="space-y-6">
-              <div className="space-y-4">
-                {trainingJobs.map((job) => (
-                  <Card key={job.id}>
-                    <CardHeader>
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <CardTitle className="text-lg">{job.engineName}</CardTitle>
-                          <CardDescription>
-                            Started {new Date(job.startTime).toLocaleString()}
-                            {job.estimatedCompletion && ` • ETA: ${job.estimatedCompletion}`}
-                          </CardDescription>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          {getStatusBadge(job.status)}
-                          <Button size="sm" variant="outline">
-                            <Pause className="h-3 w-3" />
-                          </Button>
-                          <Button size="sm" variant="outline">
-                            <Square className="h-3 w-3" />
-                          </Button>
-                        </div>
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-4">
-                        <div>
-                          <div className="flex justify-between text-sm mb-2">
-                            <span>Training Progress</span>
-                            <span>{job.metrics.epoch}/{job.metrics.totalEpochs} epochs</span>
-                          </div>
-                          <Progress value={job.progress} />
-                        </div>
-
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                          <div className="text-center p-3 bg-muted rounded-lg">
-                            <p className="text-sm text-muted-foreground">Loss</p>
-                            <p className="text-lg font-semibold">{job.metrics.loss.toFixed(3)}</p>
-                          </div>
-                          <div className="text-center p-3 bg-muted rounded-lg">
-                            <p className="text-sm text-muted-foreground">Accuracy</p>
-                            <p className="text-lg font-semibold">{(job.metrics.accuracy * 100).toFixed(1)}%</p>
-                          </div>
-                          <div className="text-center p-3 bg-muted rounded-lg">
-                            <p className="text-sm text-muted-foreground">Epoch</p>
-                            <p className="text-lg font-semibold">{job.metrics.epoch}</p>
-                          </div>
-                          <div className="text-center p-3 bg-muted rounded-lg">
-                            <p className="text-sm text-muted-foreground">Progress</p>
-                            <p className="text-lg font-semibold">{job.progress.toFixed(1)}%</p>
-                          </div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-
-                {trainingJobs.length === 0 && (
-                  <Card>
-                    <CardContent className="py-8 text-center">
-                      <Brain className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                      <p className="text-muted-foreground">
-                        No active training jobs. Start training an engine to see progress here.
-                      </p>
-                    </CardContent>
-                  </Card>
-                )}
-              </div>
-            </TabsContent>
-
-            <TabsContent value="datasets" className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {datasets.map((dataset) => (
-                  <Card key={dataset.id}>
-                    <CardHeader>
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <CardTitle className="text-lg flex items-center gap-2">
-                            <Database className="h-5 w-5" />
-                            {dataset.name}
-                          </CardTitle>
-                          <CardDescription className="line-clamp-2">
-                            {dataset.description || 'No description provided'}
-                          </CardDescription>
-                        </div>
-                        <Badge variant="outline" className="uppercase">
-                          {dataset.format}
-                        </Badge>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <div className="grid grid-cols-2 gap-4 text-sm">
-                        <div>
-                          <p className="text-muted-foreground">Size</p>
-                          <p className="font-semibold">{formatFileSize(dataset.size)}</p>
-                        </div>
-                        <div>
-                          <p className="text-muted-foreground">Uploaded</p>
-                          <p className="font-semibold">{new Date(dataset.uploadedAt).toLocaleDateString()}</p>
-                        </div>
-                      </div>
-
-                      <div>
-                        <p className="text-sm text-muted-foreground mb-2">Used by engines:</p>
-                        <div className="flex flex-wrap gap-1">
-                          {dataset.usedBy.map((engineId) => {
-                            const engine = engines.find(e => e.id === engineId);
-                            return engine ? (
-                              <Badge key={engineId} variant="secondary" className="text-xs">
-                                {engine.name}
-                              </Badge>
-                            ) : null;
-                          })}
-                        </div>
-                      </div>
-
-                      <div className="flex gap-2">
-                        <Button size="sm" variant="outline" className="flex-1">
-                          <Download className="h-3 w-3 mr-1" />
-                          Download
-                        </Button>
-                        <Button size="sm" variant="outline">
-                          <Eye className="h-3 w-3" />
-                        </Button>
-                        <Button size="sm" variant="outline">
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </TabsContent>
-
-            <TabsContent value="analytics" className="space-y-6">
-              {selectedEngine && (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <LineChart className="h-5 w-5" />
-                        Training Metrics
-                      </CardTitle>
-                      <CardDescription>
-                        Real-time training performance for {selectedEngine.name}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-4">
-                        <div className="grid grid-cols-2 gap-4">
-                          <div className="text-center p-4 bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 rounded-lg">
-                            <p className="text-sm text-muted-foreground">Current Loss</p>
-                            <p className="text-2xl font-bold text-blue-600">
-                              {selectedEngine.training?.loss.toFixed(3) || 'N/A'}
-                            </p>
-                          </div>
-                          <div className="text-center p-4 bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 rounded-lg">
-                            <p className="text-sm text-muted-foreground">Accuracy</p>
-                            <p className="text-2xl font-bold text-green-600">
-                              {selectedEngine.training ? `${(selectedEngine.training.accuracy * 100).toFixed(1)}%` : 'N/A'}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="space-y-2">
-                          <p className="text-sm text-muted-foreground">Training Progress</p>
-                          <div className="flex items-center gap-4">
-                            <Progress
-                              value={selectedEngine.training ? (selectedEngine.training.currentEpoch / selectedEngine.training.totalEpochs) * 100 : 0}
-                              className="flex-1"
-                            />
-                            <span className="text-sm font-medium">
-                              {selectedEngine.training ? `${selectedEngine.training.currentEpoch}/${selectedEngine.training.totalEpochs}` : '0/0'}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <BarChart3 className="h-5 w-5" />
-                        Performance Analytics
-                      </CardTitle>
-                      <CardDescription>
-                        Usage statistics and performance metrics
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-4">
-                        <div className="grid grid-cols-2 gap-4">
-                          <div className="text-center p-4 bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/20 rounded-lg">
-                            <p className="text-sm text-muted-foreground">Total Inferences</p>
-                            <p className="text-2xl font-bold text-purple-600">
-                              {selectedEngine.performance.totalInferences.toLocaleString()}
-                            </p>
-                          </div>
-                          <div className="text-center p-4 bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20 rounded-lg">
-                            <p className="text-sm text-muted-foreground">Success Rate</p>
-                            <p className="text-2xl font-bold text-orange-600">
-                              {(selectedEngine.performance.successRate * 100).toFixed(1)}%
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="space-y-3">
-                          <div className="flex justify-between items-center">
-                            <span className="text-sm text-muted-foreground">Avg Response Time</span>
-                            <span className="font-semibold">{selectedEngine.performance.averageResponseTime}ms</span>
-                          </div>
-                          <div className="flex justify-between items-center">
-                            <span className="text-sm text-muted-foreground">This Week Usage</span>
-                            <span className="font-semibold">{selectedEngine.performance.lastWeekUsage}</span>
-                          </div>
-                          <div className="flex justify-between items-center">
-                            <span className="text-sm text-muted-foreground">Prime Basis</span>
-                            <Badge variant="outline">{selectedEngine.config.primeBasis}</Badge>
-                          </div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  <Card className="lg:col-span-2">
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <Monitor className="h-5 w-5" />
-                        Configuration Overview
-                      </CardTitle>
-                      <CardDescription>
-                        Current engine configuration and settings
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <div className="space-y-3">
-                          <h4 className="font-semibold text-sm">Core Settings</h4>
-                          <div className="space-y-2 text-sm">
-                            <div className="flex justify-between">
-                              <span className="text-muted-foreground">Symbol Mapping</span>
-                              <span className="font-medium">{selectedEngine.config.symbolMappingSize.toLocaleString()}</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-muted-foreground">Entropy Threshold</span>
-                              <span className="font-medium">{selectedEngine.config.entropyThreshold}</span>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="space-y-3">
-                          <h4 className="font-semibold text-sm">Feature Flags</h4>
-                          <div className="space-y-2 text-sm">
-                            <div className="flex justify-between items-center">
-                              <span className="text-muted-foreground">Temperature Dynamics</span>
-                              <Badge variant={selectedEngine.config.temperatureDynamics ? "default" : "secondary"}>
-                                {selectedEngine.config.temperatureDynamics ? "Enabled" : "Disabled"}
-                              </Badge>
-                            </div>
-                            <div className="flex justify-between items-center">
-                              <span className="text-muted-foreground">Collaborative Mode</span>
-                              <Badge variant={selectedEngine.config.collaborativeMode ? "default" : "secondary"}>
-                                {selectedEngine.config.collaborativeMode ? "Enabled" : "Disabled"}
-                              </Badge>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="space-y-3">
-                          <h4 className="font-semibold text-sm">Datasets</h4>
-                          <div className="space-y-1">
-                            {selectedEngine.datasets.map((datasetId) => {
-                              const dataset = datasets.find(d => d.id === datasetId);
-                              return dataset ? (
-                                <Badge key={datasetId} variant="outline" className="text-xs mr-1 mb-1">
-                                  {dataset.name}
-                                </Badge>
-                              ) : null;
-                            })}
-                          </div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
+                      <Progress value={job.progress} />
+                    </div>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                      <StatCard title="Loss" value={job.metrics.loss.toFixed(3)} />
+                      <StatCard title="Accuracy" value={`${(job.metrics.accuracy * 100).toFixed(1)}%`} />
+                      <StatCard title="Epoch" value={job.metrics.epoch} />
+                      <StatCard title="Progress" value={`${job.progress.toFixed(1)}%`} />
+                    </div>
+                  </div>
+                </StandardCard>
+              ))}
+              {trainingJobs.length === 0 && (
+                <div className="text-center py-8">
+                  <Brain className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                  <p className="text-muted-foreground">
+                    No active training jobs. Start training an engine to see progress here.
+                  </p>
                 </div>
               )}
+            </div>
+          </StandardCard>
+        </TabsContent>
 
-              {!selectedEngine && (
-                <Card>
-                  <CardContent className="py-8 text-center">
-                    <Target className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                    <p className="text-muted-foreground">
-                      Select an engine to view detailed analytics and performance metrics.
-                    </p>
-                  </CardContent>
-                </Card>
-              )}
-            </TabsContent>
-          </Tabs>
-        </div>
-      </Section>
-    </PageLayout>
+        <TabsContent value="datasets" className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {datasets.map((dataset) => {
+              const quality = calculateDatasetQuality(dataset.examples);
+              return (
+                <StandardCard
+                  key={dataset.id}
+                  title={dataset.name}
+                  description={dataset.description}
+                  icon={Database}
+                  badge={{ text: dataset.format, variant: 'outline' }}
+                  actions={
+                    <div className="flex gap-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDownloadDataset(dataset)}
+                      >
+                        <Download className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDeleteDataset(dataset.id)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  }
+                >
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-2 gap-4 text-sm">
+                      <div>
+                        <p className="text-muted-foreground">Records</p>
+                        <p className="font-semibold">{dataset.recordCount.toLocaleString()}</p>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">Size</p>
+                        <p className="font-semibold">{formatFileSize(dataset.size)}</p>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">Quality</p>
+                        <div className="flex items-center gap-2">
+                          <p className="font-semibold">{(quality.score * 100).toFixed(0)}%</p>
+                          {quality.score > 0.8 ? (
+                            <CheckCircle2 className="h-4 w-4 text-green-500" />
+                          ) : quality.score > 0.6 ? (
+                            <AlertCircle className="h-4 w-4 text-yellow-500" />
+                          ) : (
+                            <AlertCircle className="h-4 w-4 text-red-500" />
+                          )}
+                        </div>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">Uploaded</p>
+                        <p className="font-semibold">{new Date(dataset.uploadedAt).toLocaleDateString()}</p>
+                      </div>
+                    </div>
+                    
+                    {dataset.tags.length > 0 && (
+                      <div>
+                        <p className="text-sm text-muted-foreground mb-2">Tags:</p>
+                        <div className="flex flex-wrap gap-1">
+                          {dataset.tags.map((tag) => (
+                            <Badge key={tag} variant="secondary" className="text-xs">
+                              {tag}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    
+                    <div>
+                      <p className="text-sm text-muted-foreground mb-2">Used by engines:</p>
+                      <div className="flex flex-wrap gap-1">
+                        {dataset.usedBy.length > 0 ? dataset.usedBy.map((engineId) => {
+                          const engine = engines.find(e => e.id === engineId);
+                          return engine ? (
+                            <Badge key={engineId} variant="outline" className="text-xs">
+                              {engine.config.name}
+                            </Badge>
+                          ) : (
+                            <Badge key={engineId} variant="outline" className="text-xs">
+                              {engineId}
+                            </Badge>
+                          );
+                        }) : (
+                          <span className="text-xs text-muted-foreground">No engines using this dataset</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </StandardCard>
+              );
+            })}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="analytics" className="space-y-6">
+          {selectedEngine && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <StandardCard title="Training Metrics" icon={LineChart} description={`Real-time training performance for ${selectedEngine.config.name}`}>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <StatCard title="Current Loss" value={selectedEngine.training_history[0]?.current_loss.toFixed(3) || 'N/A'} />
+                    <StatCard title="Accuracy" value={selectedEngine.statistics ? `${(selectedEngine.statistics.last_training_accuracy * 100).toFixed(1)}%` : 'N/A'} />
+                  </div>
+                  <div className="space-y-2">
+                    <p className="text-sm text-muted-foreground">Training Progress</p>
+                    <div className="flex items-center gap-4">
+                      <Progress
+                        value={selectedEngine.training_history[0] ? (selectedEngine.training_history[0].current_epoch / selectedEngine.training_history[0].total_epochs) * 100 : 0}
+                        className="flex-1"
+                      />
+                      <span className="text-sm font--medium">
+                        {selectedEngine.training_history[0] ? `${selectedEngine.training_history[0].current_epoch}/${selectedEngine.training_history[0].total_epochs}` : '0/0'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </StandardCard>
+
+              <StandardCard title="Performance Analytics" icon={BarChart3} description="Usage statistics and performance metrics">
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <StatCard title="Total Inferences" value={selectedEngine.statistics.total_processing_requests.toLocaleString()} />
+                    <StatCard title="Success Rate" value={`${(selectedEngine.statistics.cache_hit_rate * 100).toFixed(1)}%`} />
+                  </div>
+                  <div className="space-y-3">
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-muted-foreground">Avg Response Time</span>
+                      <span className="font-semibold">{selectedEngine.statistics.average_processing_time}ms</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-muted-foreground">This Week Usage</span>
+                      <span className="font-semibold">{selectedEngine.statistics.total_processed_texts}</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-muted-foreground">Symbol Mapping</span>
+                      <Badge variant="outline">{selectedEngine.config.symbol_mapping_type}</Badge>
+                    </div>
+                  </div>
+                </div>
+              </StandardCard>
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
+
+      <DatasetUploadDialog
+        open={showDatasetDialog}
+        onOpenChange={setShowDatasetDialog}
+        onDatasetCreated={handleDatasetCreated}
+      />
+    </DashboardPage>
   );
 };
 

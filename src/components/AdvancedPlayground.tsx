@@ -49,12 +49,12 @@ interface PlaygroundState {
   } | null;
 }
 
-// Known backend API status based on testing
+// Updated backend API status after route restoration
 const apiStatus = {
-  working: ['srs', 'qsem', 'nlc', 'qcr', 'unified'],
+  working: ['srs', 'qsem', 'qcr', 'unified', 'iching', 'sai'],
   timeout: ['hqe'], // Takes longer than 30s to process
-  crashed: ['iching'], // Backend nil pointer dereference
-  missing: ['sai'] // 404 endpoint not implemented
+  crashed: [], // All backend crashes fixed
+  missing: [] // All missing routes restored
 };
 
 const apiConfigs: ApiConfig[] = [
@@ -72,7 +72,7 @@ const apiConfigs: ApiConfig[] = [
     defaultPayload: {
       Concepts: ['quantum consciousness', 'semantic understanding', 'computational intelligence']
     },
-    description: 'Analyze semantic meaning through prime basis vector spaces - WORKING'
+    description: 'Analyze semantic meaning through prime basis vector spaces'
   },
   {
     id: 'srs',
@@ -97,25 +97,7 @@ const apiConfigs: ApiConfig[] = [
         ]
       }
     },
-    description: 'Solve NP-complete problems using entropy particle systems - WORKING'
-  },
-  {
-    id: 'nlc',
-    name: 'Non-Local Communication ✅',
-    icon: Globe,
-    color: 'green',
-    endpoint: '/nlc/sessions',
-    params: {
-      channelCount: 4,
-      coherenceThreshold: 0.85,
-      maxLatency: 100
-    },
-    defaultPayload: {
-      primes: [2, 3, 5, 7],
-      goldenPhase: true,
-      silverPhase: true
-    },
-    description: 'Create quantum entanglement communication sessions - WORKING'
+    description: 'Solve NP-complete problems using entropy particle systems'
   },
   {
     id: 'qcr',
@@ -132,7 +114,7 @@ const apiConfigs: ApiConfig[] = [
       modes: ['analytical', 'creative', 'ethical'],
       maxIterations: 21
     },
-    description: 'Simulate consciousness through triadic resonance networks - WORKING'
+    description: 'Simulate consciousness through triadic resonance networks'
   },
   {
     id: 'unified',
@@ -149,7 +131,7 @@ const apiConfigs: ApiConfig[] = [
       observerEntropyReductionRate: 12.4,
       regionEntropyGradient: 0.002
     },
-    description: 'Compute emergent gravity through observer-entropy coupling - WORKING'
+    description: 'Compute emergent gravity through observer-entropy coupling'
   },
   {
     id: 'hqe',
@@ -168,11 +150,11 @@ const apiConfigs: ApiConfig[] = [
       steps: 5, // Very low to prevent timeout
       lambda: 0.015
     },
-    description: 'Encode data in 3D holographic quantum states - SLOW (may timeout)'
+    description: 'Encode data in 3D holographic quantum states (processing-intensive)'
   },
   {
     id: 'iching',
-    name: 'I-Ching Oracle ❌',
+    name: 'I-Ching Oracle ✅',
     icon: Hexagon,
     color: 'amber',
     endpoint: '/iching/evolve',
@@ -185,11 +167,11 @@ const apiConfigs: ApiConfig[] = [
       question: 'What is the optimal path forward in this technological endeavor?',
       steps: 7
     },
-    description: 'Divine insights through hexagram transformations - BACKEND CRASH (nil pointer)'
+    description: 'Divine insights through hexagram transformations'
   },
   {
     id: 'sai',
-    name: 'Symbolic AI Engine ❌',
+    name: 'Symbolic AI Engine ✅',
     icon: Brain,
     color: 'teal',
     endpoint: '/sai/engines',
@@ -208,7 +190,7 @@ const apiConfigs: ApiConfig[] = [
         maxSymbols: 1000
       }
     },
-    description: 'Multi-tenant symbolic AI with prime-based pattern learning - ENDPOINT MISSING (404)'
+    description: 'Multi-tenant symbolic AI with prime-based pattern learning'
   }
 ];
 
@@ -383,28 +365,6 @@ const AdvancedPlayground = () => {
         }
         break;
 
-      case 'nlc':
-        // Quantum entanglement channels
-        const channels = 6;
-        for (let i = 0; i < channels; i++) {
-          const angle1 = (i / channels) * Math.PI * 2 + time;
-          const angle2 = ((i + 1) / channels) * Math.PI * 2 + time;
-          
-          const x1 = centerX + Math.cos(angle1) * 60;
-          const y1 = centerY + Math.sin(angle1) * 60;
-          const x2 = centerX + Math.cos(angle2) * 60;
-          const y2 = centerY + Math.sin(angle2) * 60;
-          
-          ctx.strokeStyle = `hsl(${120}, 70%, 60%)`;
-          ctx.lineWidth = 1;
-          ctx.setLineDash([5, 5]);
-          ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          ctx.lineTo(x2, y2);
-          ctx.stroke();
-          ctx.setLineDash([]);
-        }
-        break;
 
       case 'qcr':
         // Triadic consciousness network
@@ -530,15 +490,6 @@ const AdvancedPlayground = () => {
           console.log('🧠 [QSEM] Calling quickEncode with concepts:', payload.Concepts);
           apiResponse = await psiZeroApi.qsem.quickEncode(payload.Concepts || [], payload.Basis || 'prime');
           console.log('🧠 [QSEM] Response:', apiResponse);
-          break;
-        case 'nlc':
-          console.log('📡 [NLC] Creating session with payload:', payload);
-          apiResponse = await psiZeroApi.nlc.quickSession(
-            payload.primes || [2, 3, 5, 7],
-            payload.goldenPhase !== false,
-            payload.silverPhase !== false
-          );
-          console.log('📡 [NLC] Session response:', apiResponse);
           break;
         case 'qcr':
           console.log('🧘 [QCR] Creating consciousness session with payload:', payload);
@@ -741,11 +692,11 @@ const AdvancedPlayground = () => {
       <div className="text-center mb-8">
         <div className="flex items-center justify-between mb-4">
           <div className="flex-1">
-            <h1 className="text-4xl font-bold text-foreground mb-2">
+            <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-2">
               Advanced API Playground
             </h1>
-            <p className="text-xl text-foreground max-w-3xl mx-auto">
-              Interactive testing environment for all 8 revolutionary APIs with real-time visualization and performance feedback.
+            <p className="text-xl text-gray-700 dark:text-gray-300 max-w-3xl mx-auto">
+              Interactive testing environment for all 7 revolutionary APIs with real-time visualization and performance feedback.
             </p>
           </div>
           
@@ -803,7 +754,7 @@ const AdvancedPlayground = () => {
         <CardContent>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div>
-              <label className="text-sm font-medium mb-3 block">Select API:</label>
+              <label className="text-sm font-medium mb-3 block text-gray-900 dark:text-white">Select API:</label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {apiConfigs.map((config) => {
                   const IconComponent = config.icon;
@@ -823,8 +774,16 @@ const AdvancedPlayground = () => {
                             <IconComponent className={`h-5 w-5 text-${config.color}-600`} />
                           </div>
                           <div>
-                            <div className="font-medium text-sm">{config.name}</div>
-                            <div className="text-xs text-muted-foreground">{config.endpoint}</div>
+                            <div className={`font-medium text-sm ${
+                              state.selectedApi === config.id
+                                ? 'text-blue-900'
+                                : 'text-gray-900 dark:text-white'
+                            }`}>{config.name}</div>
+                            <div className={`text-xs ${
+                              state.selectedApi === config.id
+                                ? 'text-blue-700'
+                                : 'text-gray-600 dark:text-gray-400'
+                            }`}>{config.endpoint}</div>
                           </div>
                         </div>
                       </CardContent>
@@ -835,11 +794,11 @@ const AdvancedPlayground = () => {
             </div>
 
             <div>
-              <label className="text-sm font-medium mb-3 block">API Parameters:</label>
+              <label className="text-sm font-medium mb-3 block text-gray-900 dark:text-white">API Parameters:</label>
               <div className="space-y-3 max-h-64 overflow-y-auto">
                 {Object.entries(apiParams).map(([key, value]) => (
                   <div key={key}>
-                    <label className="text-xs font-medium mb-1 block capitalize">
+                    <label className="text-xs font-medium mb-1 block capitalize text-gray-900 dark:text-white">
                       {key.replace(/([A-Z])/g, ' $1').toLowerCase()}:
                     </label>
                     {typeof value === 'number' ? (
@@ -895,7 +854,7 @@ const AdvancedPlayground = () => {
             <div className="space-y-4">
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="text-sm font-medium">JSON Payload:</label>
+                  <label className="text-sm font-medium text-gray-900 dark:text-white">JSON Payload:</label>
                   <Button 
                     size="sm" 
                     variant="outline"
@@ -960,14 +919,14 @@ const AdvancedPlayground = () => {
               
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <div className="font-medium">API Status:</div>
+                  <div className="font-medium text-gray-900 dark:text-white">API Status:</div>
                   <Badge variant={state.isRunning ? "default" : "secondary"}>
                     {state.isRunning ? "Processing" : "Ready"}
                   </Badge>
                 </div>
                 <div>
-                  <div className="font-medium">Selected:</div>
-                  <div className="text-foreground">{selectedConfig.name}</div>
+                  <div className="font-medium text-gray-900 dark:text-white">Selected:</div>
+                  <div className="text-gray-900 dark:text-white">{selectedConfig.name}</div>
                 </div>
               </div>
             </div>
@@ -1019,26 +978,26 @@ const AdvancedPlayground = () => {
                     <div className="text-2xl font-bold text-blue-600">
                       {state.performance.responseTime}ms
                     </div>
-                    <div className="text-sm text-foreground">Response Time</div>
+                    <div className="text-sm text-gray-700 dark:text-gray-300">Response Time</div>
                   </div>
                   <div className="text-center p-4 bg-green-50 rounded-lg">
                     <div className="text-2xl font-bold text-green-600">
                       {state.performance.success ? '200' : '500'}
                     </div>
-                    <div className="text-sm text-foreground">Status Code</div>
+                    <div className="text-sm text-gray-700 dark:text-gray-300">Status Code</div>
                   </div>
                 </div>
                 
                 <div>
-                  <label className="text-sm font-medium mb-2 block">Response Time Distribution:</label>
+                  <label className="text-sm font-medium mb-2 block text-gray-900 dark:text-white">Response Time Distribution:</label>
                   <Progress value={Math.min(100, state.performance.responseTime / 10)} className="h-2" />
-                  <div className="flex justify-between text-xs text-muted-foreground mt-1">
+                  <div className="flex justify-between text-xs text-gray-600 dark:text-gray-400 mt-1">
                     <span>0ms</span>
                     <span>1000ms</span>
                   </div>
                 </div>
 
-                <div className="text-sm text-foreground">
+                <div className="text-sm text-gray-700 dark:text-gray-300">
                   <div>Timestamp: {state.performance.timestamp.toLocaleTimeString()}</div>
                   <div>API: {selectedConfig.endpoint}</div>
                   <div>Status: {state.performance.success ? 'Success' : 'Error'}</div>
@@ -1058,16 +1017,16 @@ const AdvancedPlayground = () => {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-foreground mb-4">{selectedConfig.description}</p>
+          <p className="text-gray-700 dark:text-gray-300 mb-4">{selectedConfig.description}</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <h4 className="font-semibold mb-2">Endpoint:</h4>
+              <h4 className="font-semibold mb-2 text-gray-900 dark:text-white">Endpoint:</h4>
               <code className="bg-gray-100 px-2 py-1 rounded text-sm">
                 POST http://localhost:8080/v1{selectedConfig.endpoint}
               </code>
             </div>
             <div>
-              <h4 className="font-semibold mb-2">Authentication:</h4>
+              <h4 className="font-semibold mb-2 text-gray-900 dark:text-white">Authentication:</h4>
               <code className="bg-gray-100 px-2 py-1 rounded text-sm">
                 Bearer YOUR_API_KEY
               </code>

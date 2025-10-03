@@ -199,8 +199,19 @@ class ApiClient {
    * Set API key for authentication (separate from JWT)
    */
   setApiKey(apiKey: string): void {
+    console.log('🎯 [ApiClient.setApiKey] ENTRY');
+    const previousKey = this.apiKey;
+    console.log('🎯 [ApiClient.setApiKey] Setting apiKey...');
     this.apiKey = apiKey;
-    if (DEBUG_MODE) console.log('🔑 [ApiClient] API key set:', apiKey ? `${apiKey.substring(0, 20)}...` : 'null');
+    console.log('🎯 [ApiClient.setApiKey] Set apiKey successfully');
+    if (DEBUG_MODE) {
+      console.log('🔑 [ApiClient] API key set:', {
+        previous: previousKey ? `${previousKey.substring(0, 20)}...` : 'null',
+        new: apiKey ? `${apiKey.substring(0, 20)}...` : 'null',
+        stackTrace: new Error().stack
+      });
+    }
+    console.log('🎯 [ApiClient.setApiKey] EXIT');
   }
 
   /**
@@ -237,7 +248,19 @@ class ApiClient {
    * Update client configuration
    */
   updateConfig(config: Partial<ApiClientConfig>): void {
+    console.log('🎯 [ApiClient.updateConfig] ENTRY');
+    const previousConfig = { ...this.config };
+    console.log('🎯 [ApiClient.updateConfig] Updating config...');
     this.config = { ...this.config, ...config };
+    console.log('🎯 [ApiClient.updateConfig] Updated config successfully');
+    if (DEBUG_MODE) {
+      console.log('🔧 [ApiClient] Config updated:', {
+        previous: previousConfig,
+        new: this.config,
+        changes: config
+      });
+    }
+    console.log('🎯 [ApiClient.updateConfig] EXIT');
   }
 
   /**
@@ -384,7 +407,7 @@ class ApiClient {
           
           // Backend returns { success: true, data: {...}, request_id, timestamp }
           // Extract the inner 'data' property for successful responses
-          const extractedData = rawData && rawData.success && rawData.data ? rawData.data : rawData;
+          const extractedData = rawData && rawData.success === true && rawData.data ? rawData.data : rawData;
           
           return {
             data: extractedData,
@@ -540,7 +563,9 @@ class ApiClient {
 }
 
 // Create singleton instance
+console.log('🎯 [client.ts] About to create API client singleton...');
 const baseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/v1';
+console.log('🎯 [client.ts] BaseURL determined:', baseURL);
 if (DEBUG_MODE) {
   console.log('🔧 API Client Initialization:', {
     VITE_API_BASE_URL: import.meta.env.VITE_API_BASE_URL,
@@ -550,7 +575,9 @@ if (DEBUG_MODE) {
   });
 }
 
+console.log('🎯 [client.ts] Creating ApiClient instance...');
 const apiClient = new ApiClient({ baseURL });
+console.log('🎯 [client.ts] ApiClient instance created successfully');
 
 // Export both the class and the singleton instance
 export { ApiClient };

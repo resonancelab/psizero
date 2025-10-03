@@ -1,12 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { DashboardPage } from "@/components/layout/StandardPage";
+import { StandardCard, StatCard } from "@/components/ui/StandardCard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
-import PageLayout from "@/components/layout/PageLayout";
-import Section from "@/components/layout/Section";
 import {
   Network,
   Plus,
@@ -32,7 +31,8 @@ import {
   FileText,
   Globe,
   Lock,
-  Share
+  Share,
+  LucideIcon
 } from 'lucide-react';
 import { ConceptGraph, SemanticProject, VectorStore, SemanticAnalytics } from "@/types/qsem";
 
@@ -45,7 +45,6 @@ const QSEMManagement = () => {
   const [selectedGraph, setSelectedGraph] = useState<ConceptGraph | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Mock data initialization
   useEffect(() => {
     const mockGraphs: ConceptGraph[] = [
       {
@@ -53,8 +52,8 @@ const QSEMManagement = () => {
         name: 'Knowledge Base - AI & ML',
         description: 'Comprehensive concept graph covering artificial intelligence and machine learning domains',
         domain: 'technology',
-        nodes: [], // Simplified for demo
-        relations: [], // Simplified for demo
+        nodes: [],
+        relations: [],
         metadata: {
           createdAt: '2024-01-15T10:00:00Z',
           updatedAt: '2024-01-20T14:30:00Z',
@@ -254,39 +253,39 @@ const QSEMManagement = () => {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'ready':
-        return <Badge className="bg-green-500">Ready</Badge>;
+        return { text: 'Ready', variant: 'default' as const };
       case 'building':
-        return <Badge className="bg-blue-500">Building</Badge>;
+        return { text: 'Building', variant: 'default' as const };
       case 'analyzing':
-        return <Badge className="bg-orange-500">Analyzing</Badge>;
+        return { text: 'Analyzing', variant: 'default' as const };
       case 'running':
-        return <Badge className="bg-purple-500">Running</Badge>;
+        return { text: 'Running', variant: 'default' as const };
       case 'completed':
-        return <Badge className="bg-green-500">Completed</Badge>;
+        return { text: 'Completed', variant: 'default' as const };
       case 'error':
-        return <Badge variant="destructive">Error</Badge>;
+        return { text: 'Error', variant: 'destructive' as const };
       case 'indexing':
-        return <Badge className="bg-yellow-500">Indexing</Badge>;
+        return { text: 'Indexing', variant: 'default' as const };
       default:
-        return <Badge variant="outline">{status}</Badge>;
+        return { text: status, variant: 'outline' as const };
     }
   };
 
-  const getStatusIcon = (status: string) => {
+  const getStatusIcon = (status: string): LucideIcon => {
     switch (status) {
       case 'ready':
-        return <CheckCircle2 className="h-4 w-4 text-green-500" />;
+        return CheckCircle2;
       case 'building':
       case 'analyzing':
       case 'running':
       case 'indexing':
-        return <RefreshCw className="h-4 w-4 text-blue-500 animate-spin" />;
+        return RefreshCw;
       case 'completed':
-        return <CheckCircle2 className="h-4 w-4 text-green-500" />;
+        return CheckCircle2;
       case 'error':
-        return <AlertCircle className="h-4 w-4 text-red-500" />;
+        return AlertCircle;
       default:
-        return <Activity className="h-4 w-4" />;
+        return Activity;
     }
   };
 
@@ -310,392 +309,216 @@ const QSEMManagement = () => {
     return Math.round(bytes / Math.pow(1024, i) * 100) / 100 + ' ' + sizes[i];
   };
 
-  if (isLoading) {
-    return (
-      <PageLayout>
-        <Section>
-          <div className="max-w-7xl mx-auto">
-            <div className="animate-pulse space-y-4">
-              <div className="h-8 bg-muted rounded w-1/3"></div>
-              <div className="h-4 bg-muted rounded w-1/2"></div>
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {[1, 2, 3].map(i => (
-                  <div key={i} className="h-64 bg-muted rounded"></div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </Section>
-      </PageLayout>
-    );
-  }
-
   return (
-    <PageLayout>
-      <Section>
-        <div className="max-w-7xl mx-auto">
-          {/* Header */}
-          <div className="mb-8">
-            <div className="flex items-center justify-between">
-              <div>
-                <h1 className="text-4xl font-bold text-foreground mb-4 flex items-center gap-3">
-                  <Network className="h-10 w-10 text-indigo-600" />
-                  QSEM Management
-                </h1>
-                <p className="text-xl text-muted-foreground">
-                  Build concept graphs, analyze semantic relationships, and manage vector stores for advanced knowledge systems.
-                </p>
-              </div>
-              <div className="flex items-center gap-4">
-                <Button variant="outline" onClick={handleNewProject}>
-                  <Brain className="h-4 w-4 mr-2" />
-                  New Project
-                </Button>
-                <Button className="bg-gradient-to-r from-indigo-600 to-purple-600" onClick={handleNewGraph}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Create Graph
-                </Button>
-              </div>
-            </div>
-          </div>
-
-          <Tabs defaultValue="graphs" className="space-y-6">
-            <TabsList className="grid w-full grid-cols-4">
-              <TabsTrigger value="graphs">Concept Graphs</TabsTrigger>
-              <TabsTrigger value="projects">Projects</TabsTrigger>
-              <TabsTrigger value="vectors">Vector Stores</TabsTrigger>
-              <TabsTrigger value="analytics">Analytics</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="graphs" className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-                {conceptGraphs.map((graph) => (
-                  <Card key={graph.id} className="relative overflow-hidden cursor-pointer hover:shadow-lg transition-shadow"
-                        onClick={() => setSelectedGraph(graph)}>
-                    <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/5 to-purple-600/5" />
-                    <CardHeader className="relative">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          {getStatusIcon(graph.status)}
-                          <CardTitle className="text-lg">{graph.name}</CardTitle>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          {getStatusBadge(graph.status)}
-                          {getVisibilityIcon(graph.visibility)}
-                        </div>
-                      </div>
-                      <CardDescription className="line-clamp-2">
-                        {graph.description}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent className="relative space-y-4">
-                      <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="capitalize">{graph.domain}</Badge>
-                        <Badge variant="secondary" className="text-xs">v{graph.metadata.version}</Badge>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-4 text-sm">
-                        <div>
-                          <p className="text-muted-foreground">Concepts</p>
-                          <p className="font-semibold">{graph.metadata.size.toLocaleString()}</p>
-                        </div>
-                        <div>
-                          <p className="text-muted-foreground">Density</p>
-                          <p className="font-semibold">{(graph.metadata.density * 100).toFixed(1)}%</p>
-                        </div>
-                      </div>
-
-                      <div className="text-sm">
-                        <p className="text-muted-foreground">Last Updated</p>
-                        <p className="font-medium">{new Date(graph.metadata.updatedAt).toLocaleDateString()}</p>
-                      </div>
-
-                      <div className="flex gap-2">
-                        <Button size="sm" variant="outline" className="flex-1" onClick={(e) => {
-                          e.stopPropagation();
-                        }}>
-                          <Eye className="h-3 w-3 mr-1" />
-                          Explore
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={(e) => {
-                          e.stopPropagation();
-                        }}>
-                          <Settings className="h-3 w-3" />
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={(e) => {
-                          e.stopPropagation();
-                        }}>
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </TabsContent>
-
-            <TabsContent value="projects" className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {projects.map((project) => (
-                  <Card key={project.id}>
-                    <CardHeader>
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <CardTitle className="text-lg flex items-center gap-2">
-                            <Brain className="h-5 w-5" />
-                            {project.name}
-                          </CardTitle>
-                          <CardDescription className="line-clamp-2">
-                            {project.description}
-                          </CardDescription>
-                        </div>
-                        {getStatusBadge(project.status)}
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="capitalize">
-                          {project.type.replace('-', ' ')}
-                        </Badge>
-                        {project.config.quantumEnhanced && (
-                          <Badge variant="secondary" className="text-xs">
-                            <Zap className="h-3 w-3 mr-1" />
-                            Quantum
-                          </Badge>
-                        )}
-                      </div>
-
-                      {project.results && (
-                        <div className="grid grid-cols-2 gap-4 text-sm">
-                          <div>
-                            <p className="text-muted-foreground">Clusters Found</p>
-                            <p className="font-semibold">{project.results.clustersFound}</p>
-                          </div>
-                          <div>
-                            <p className="text-muted-foreground">Concepts</p>
-                            <p className="font-semibold">{project.results.extractedConcepts}</p>
-                          </div>
-                          <div>
-                            <p className="text-muted-foreground">Similarity</p>
-                            <p className="font-semibold">{(project.results.semanticSimilarity * 100).toFixed(1)}%</p>
-                          </div>
-                          <div>
-                            <p className="text-muted-foreground">Confidence</p>
-                            <div className="flex items-center gap-2">
-                              <Progress value={project.results.confidence * 100} className="flex-1 h-2" />
-                              <span className="text-xs font-medium">
-                                {(project.results.confidence * 100).toFixed(0)}%
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      <div className="flex gap-2">
-                        <Button size="sm" variant="outline" className="flex-1">
-                          <Eye className="h-3 w-3 mr-1" />
-                          View Results
-                        </Button>
-                        <Button size="sm" variant="outline">
-                          <Settings className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </TabsContent>
-
-            <TabsContent value="vectors" className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {vectorStores.map((store) => (
-                  <Card key={store.id}>
-                    <CardHeader>
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <CardTitle className="text-lg flex items-center gap-2">
-                            <Database className="h-5 w-5" />
-                            {store.name}
-                          </CardTitle>
-                          <CardDescription className="line-clamp-2">
-                            {store.description}
-                          </CardDescription>
-                        </div>
-                        {getStatusBadge(store.status)}
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="uppercase">{store.type}</Badge>
-                        <Badge variant="secondary" className="text-xs">{store.indexType}</Badge>
-                        {store.config.quantumOptimized && (
-                          <Badge variant="secondary" className="text-xs">
-                            <Zap className="h-3 w-3 mr-1" />
-                            Quantum
-                          </Badge>
-                        )}
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-4 text-sm">
-                        <div>
-                          <p className="text-muted-foreground">Vectors</p>
-                          <p className="font-semibold">{store.vectorCount.toLocaleString()}</p>
-                        </div>
-                        <div>
-                          <p className="text-muted-foreground">Dimensions</p>
-                          <p className="font-semibold">{store.dimensions}</p>
-                        </div>
-                        <div>
-                          <p className="text-muted-foreground">Size</p>
-                          <p className="font-semibold">{formatFileSize(store.metadata.size * 1024 * 1024)}</p>
-                        </div>
-                        <div>
-                          <p className="text-muted-foreground">Accuracy</p>
-                          <div className="flex items-center gap-2">
-                            <Progress value={store.metadata.accuracy * 100} className="flex-1 h-2" />
-                            <span className="text-xs font-medium">
-                              {(store.metadata.accuracy * 100).toFixed(0)}%
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="text-sm">
-                        <p className="text-muted-foreground">Used by projects:</p>
-                        <div className="flex flex-wrap gap-1 mt-1">
-                          {store.usedBy.slice(0, 3).map((projectId) => (
-                            <Badge key={projectId} variant="outline" className="text-xs">
-                              {projects.find(p => p.id === projectId)?.name || projectId}
-                            </Badge>
-                          ))}
-                          {store.usedBy.length > 3 && (
-                            <Badge variant="outline" className="text-xs">
-                              +{store.usedBy.length - 3} more
-                            </Badge>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="flex gap-2">
-                        <Button size="sm" variant="outline" className="flex-1">
-                          <Search className="h-3 w-3 mr-1" />
-                          Query
-                        </Button>
-                        <Button size="sm" variant="outline">
-                          <Settings className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </TabsContent>
-
-            <TabsContent value="analytics" className="space-y-6">
-              {analytics && (
-                <>
-                  <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-6">
-                    <Card>
-                      <CardContent className="p-6">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <p className="text-sm font-medium text-muted-foreground">Total Concepts</p>
-                            <p className="text-2xl font-bold">{analytics.totalConcepts.toLocaleString()}</p>
-                          </div>
-                          <Network className="h-8 w-8 text-muted-foreground" />
-                        </div>
-                      </CardContent>
-                    </Card>
-
-                    <Card>
-                      <CardContent className="p-6">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <p className="text-sm font-medium text-muted-foreground">Relations</p>
-                            <p className="text-2xl font-bold text-blue-600">{analytics.totalRelations.toLocaleString()}</p>
-                          </div>
-                          <GitBranch className="h-8 w-8 text-blue-600" />
-                        </div>
-                      </CardContent>
-                    </Card>
-
-                    <Card>
-                      <CardContent className="p-6">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <p className="text-sm font-medium text-muted-foreground">Projects</p>
-                            <p className="text-2xl font-bold text-green-600">{analytics.totalProjects}</p>
-                          </div>
-                          <Brain className="h-8 w-8 text-green-600" />
-                        </div>
-                      </CardContent>
-                    </Card>
-
-                    <Card>
-                      <CardContent className="p-6">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <p className="text-sm font-medium text-muted-foreground">Vector Stores</p>
-                            <p className="text-2xl font-bold text-purple-600">{analytics.totalVectorStores}</p>
-                          </div>
-                          <Database className="h-8 w-8 text-purple-600" />
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </div>
-
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                          <TrendingUp className="h-5 w-5" />
-                          Concept Growth
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="space-y-4">
-                          <div className="flex justify-between items-center">
-                            <span className="text-sm text-muted-foreground">Daily</span>
-                            <span className="font-semibold">+{analytics.conceptGrowth.daily}</span>
-                          </div>
-                          <div className="flex justify-between items-center">
-                            <span className="text-sm text-muted-foreground">Weekly</span>
-                            <span className="font-semibold">+{analytics.conceptGrowth.weekly}</span>
-                          </div>
-                          <div className="flex justify-between items-center">
-                            <span className="text-sm text-muted-foreground">Monthly</span>
-                            <span className="font-semibold">+{analytics.conceptGrowth.monthly}</span>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                          <Target className="h-5 w-5" />
-                          Popular Domains
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="space-y-3">
-                          {analytics.topDomains.map((domain) => (
-                            <div key={domain.domain} className="flex items-center justify-between">
-                              <span className="text-sm capitalize">{domain.domain}</span>
-                              <Badge variant="secondary">{domain.count.toLocaleString()}</Badge>
-                            </div>
-                          ))}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </div>
-                </>
-              )}
-            </TabsContent>
-          </Tabs>
+    <DashboardPage
+      title="QSEM Management"
+      description="Build concept graphs, analyze semantic relationships, and manage vector stores for advanced knowledge systems."
+      actions={
+        <div className="flex items-center gap-4">
+          <Button variant="outline" onClick={handleNewProject}>
+            <Brain className="h-4 w-4 mr-2" />
+            New Project
+          </Button>
+          <Button className="bg-gradient-to-r from-indigo-600 to-purple-600" onClick={handleNewGraph}>
+            <Plus className="h-4 w-4 mr-2" />
+            Create Graph
+          </Button>
         </div>
-      </Section>
-    </PageLayout>
+      }
+      stats={
+        analytics && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <StatCard title="Total Concepts" value={analytics.totalConcepts.toLocaleString()} icon={Network} />
+            <StatCard title="Total Relations" value={analytics.totalRelations.toLocaleString()} icon={GitBranch} />
+            <StatCard title="Total Projects" value={analytics.totalProjects} icon={Brain} />
+            <StatCard title="Vector Stores" value={analytics.totalVectorStores} icon={Database} />
+          </div>
+        )
+      }
+    >
+      <Tabs defaultValue="graphs" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="graphs">Concept Graphs</TabsTrigger>
+          <TabsTrigger value="projects">Projects</TabsTrigger>
+          <TabsTrigger value="vectors">Vector Stores</TabsTrigger>
+          <TabsTrigger value="analytics">Analytics</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="graphs" className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+            {conceptGraphs.map((graph) => (
+              <StandardCard
+                key={graph.id}
+                title={graph.name}
+                description={graph.description}
+                icon={getStatusIcon(graph.status)}
+                badge={getStatusBadge(graph.status)}
+                clickable
+                onClick={() => setSelectedGraph(graph)}
+              >
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline" className="capitalize">{graph.domain}</Badge>
+                    <Badge variant="secondary" className="text-xs">v{graph.metadata.version}</Badge>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                      <p className="text-muted-foreground">Concepts</p>
+                      <p className="font-semibold">{graph.metadata.size.toLocaleString()}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground">Density</p>
+                      <p className="font-semibold">{(graph.metadata.density * 100).toFixed(1)}%</p>
+                    </div>
+                  </div>
+                  <div className="text-sm">
+                    <p className="text-muted-foreground">Last Updated</p>
+                    <p className="font-medium">{new Date(graph.metadata.updatedAt).toLocaleDateString()}</p>
+                  </div>
+                </div>
+              </StandardCard>
+            ))}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="projects" className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {projects.map((project) => (
+              <StandardCard
+                key={project.id}
+                title={project.name}
+                description={project.description}
+                icon={Brain}
+                badge={getStatusBadge(project.status)}
+              >
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline" className="capitalize">
+                      {project.type.replace('-', ' ')}
+                    </Badge>
+                    {project.config.quantumEnhanced && (
+                      <Badge variant="secondary" className="text-xs">
+                        <Zap className="h-3 w-3 mr-1" />
+                        Quantum
+                      </Badge>
+                    )}
+                  </div>
+                  {project.results && (
+                    <div className="grid grid-cols-2 gap-4 text-sm">
+                      <div>
+                        <p className="text-muted-foreground">Clusters Found</p>
+                        <p className="font-semibold">{project.results.clustersFound}</p>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">Concepts</p>
+                        <p className="font-semibold">{project.results.extractedConcepts}</p>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">Similarity</p>
+                        <p className="font-semibold">{(project.results.semanticSimilarity * 100).toFixed(1)}%</p>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">Confidence</p>
+                        <div className="flex items-center gap-2">
+                          <Progress value={project.results.confidence * 100} className="flex-1 h-2" />
+                          <span className="text-xs font-medium">
+                            {(project.results.confidence * 100).toFixed(0)}%
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </StandardCard>
+            ))}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="vectors" className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {vectorStores.map((store) => (
+              <StandardCard
+                key={store.id}
+                title={store.name}
+                description={store.description}
+                icon={Database}
+                badge={getStatusBadge(store.status)}
+              >
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline" className="uppercase">{store.type}</Badge>
+                    <Badge variant="secondary" className="text-xs">{store.indexType}</Badge>
+                    {store.config.quantumOptimized && (
+                      <Badge variant="secondary" className="text-xs">
+                        <Zap className="h-3 w-3 mr-1" />
+                        Quantum
+                      </Badge>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                      <p className="text-muted-foreground">Vectors</p>
+                      <p className="font-semibold">{store.vectorCount.toLocaleString()}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground">Dimensions</p>
+                      <p className="font-semibold">{store.dimensions}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground">Size</p>
+                      <p className="font-semibold">{formatFileSize(store.metadata.size * 1024 * 1024)}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground">Accuracy</p>
+                      <div className="flex items-center gap-2">
+                        <Progress value={store.metadata.accuracy * 100} className="flex-1 h-2" />
+                        <span className="text-xs font-medium">
+                          {(store.metadata.accuracy * 100).toFixed(0)}%
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </StandardCard>
+            ))}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="analytics" className="space-y-6">
+          {analytics && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <StandardCard title="Concept Growth" icon={TrendingUp}>
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-muted-foreground">Daily</span>
+                    <span className="font-semibold">+{analytics.conceptGrowth.daily}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-muted-foreground">Weekly</span>
+                    <span className="font-semibold">+{analytics.conceptGrowth.weekly}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-muted-foreground">Monthly</span>
+                    <span className="font-semibold">+{analytics.conceptGrowth.monthly}</span>
+                  </div>
+                </div>
+              </StandardCard>
+
+              <StandardCard title="Popular Domains" icon={Target}>
+                <div className="space-y-3">
+                  {analytics.topDomains.map((domain) => (
+                    <div key={domain.domain} className="flex items-center justify-between">
+                      <span className="text-sm capitalize">{domain.domain}</span>
+                      <Badge variant="secondary">{domain.count.toLocaleString()}</Badge>
+                    </div>
+                  ))}
+                </div>
+              </StandardCard>
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
+    </DashboardPage>
   );
 };
 

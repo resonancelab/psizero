@@ -1,4 +1,5 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { DashboardPage } from "@/components/layout/StandardPage";
+import { StandardCard, StatCard } from "@/components/ui/StandardCard";
 import { Badge } from "@/components/ui/badge";
 import { useAdminUsers } from "@/hooks/useAdminUsers";
 import { usePricingPlans } from "@/hooks/usePricingPlans";
@@ -57,12 +58,10 @@ const AdminDashboard = () => {
   useEffect(() => {
     const fetchSystemStats = async () => {
       try {
-        // Get system admin stats
         const response = await psiZeroApi.client.get('/v1/admin/stats');
         
         if (response.error || !response.data) {
           console.error('Error fetching system stats:', response.error);
-          // Set fallback data
           setSystemStats({
             totalRevenue: 0,
             activeSubscriptions: 0,
@@ -81,7 +80,6 @@ const AdminDashboard = () => {
         });
       } catch (error) {
         console.error('Error fetching system stats:', error);
-        // Set fallback data
         setSystemStats({
           totalRevenue: 0,
           activeSubscriptions: 0,
@@ -93,7 +91,6 @@ const AdminDashboard = () => {
 
     const fetchRecentActivity = async () => {
       try {
-        // Get recent activity from admin API
         const response = await psiZeroApi.client.get('/v1/admin/activity/recent');
         
         if (response.error || !response.data) {
@@ -129,111 +126,28 @@ const AdminDashboard = () => {
     });
   };
 
-  if (usersLoading || plansLoading || endpointsLoading) {
-    return (
-      <div className="space-y-6">
-        <h1 className="text-3xl font-bold text-foreground">System Overview</h1>
-        <div className="text-center py-8">
-          <p className="text-muted-foreground">Loading dashboard...</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold text-foreground">System Overview</h1>
+    <DashboardPage
+      title="System Overview"
+      description="A high-level overview of your platform's key metrics and activity."
+      actions={
         <Badge variant="outline" className="text-api-success">
           <Shield className="h-3 w-3 mr-1" />
           System Administrator
         </Badge>
-      </div>
-
-      {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground flex items-center">
-              <Users className="h-4 w-4 mr-2" />
-              Total Users
-            </CardTitle>
-            <div className="text-2xl font-bold text-foreground">
-              {userStats.totalUsers}
-            </div>
-          </CardHeader>
-          <CardContent>
-            <p className="text-xs text-muted-foreground">
-              {userStats.activeUsers} active users
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground flex items-center">
-              <DollarSign className="h-4 w-4 mr-2" />
-              Total Revenue
-            </CardTitle>
-            <div className="text-2xl font-bold text-api-success">
-              {formatCurrency(systemStats.totalRevenue)}
-            </div>
-          </CardHeader>
-          <CardContent>
-            <p className="text-xs text-muted-foreground">
-              {systemStats.activeSubscriptions} active subscriptions
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground flex items-center">
-              <Activity className="h-4 w-4 mr-2" />
-              API Calls Today
-            </CardTitle>
-            <div className="text-2xl font-bold text-api-secondary">
-              {systemStats.apiCallsToday.toLocaleString()}
-            </div>
-          </CardHeader>
-          <CardContent>
-            <p className="text-xs text-muted-foreground">
-              {systemStats.errorRate}% error rate
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground flex items-center">
-              <Database className="h-4 w-4 mr-2" />
-              API Endpoints
-            </CardTitle>
-            <div className="text-2xl font-bold text-api-warning">
-              {endpoints.length}
-            </div>
-          </CardHeader>
-          <CardContent>
-            <p className="text-xs text-muted-foreground">
-              Active endpoints
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
+      }
+      stats={
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <StatCard title="Total Users" value={userStats.totalUsers} icon={Users} description={`${userStats.activeUsers} active`} />
+          <StatCard title="Total Revenue" value={formatCurrency(systemStats.totalRevenue)} icon={DollarSign} description={`${systemStats.activeSubscriptions} active subscriptions`} />
+          <StatCard title="API Calls Today" value={systemStats.apiCallsToday.toLocaleString()} icon={Activity} description={`${systemStats.errorRate}% error rate`} />
+          <StatCard title="API Endpoints" value={endpoints.length} icon={Database} description="Active endpoints" />
+        </div>
+      }
+    >
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* User Breakdown */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center">
-              <Users className="h-5 w-5 mr-2" />
-              User Roles
-            </CardTitle>
-            <CardDescription>
-              Breakdown of user roles in the system
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
+        <StandardCard title="User Roles" icon={Users} description="Breakdown of user roles in the system">
+          <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center">
                 <Badge variant="outline" className="mr-2">
@@ -261,21 +175,11 @@ const AdminDashboard = () => {
               </div>
               <span className="font-bold">{userStats.regularUsers}</span>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </StandardCard>
 
-        {/* Subscription Plans */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center">
-              <CreditCard className="h-5 w-5 mr-2" />
-              Subscription Plans
-            </CardTitle>
-            <CardDescription>
-              Available pricing plans
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
+        <StandardCard title="Subscription Plans" icon={CreditCard} description="Available pricing plans">
+          <div className="space-y-4">
             {plans.slice(0, 3).map((plan) => (
               <div key={plan.id} className="flex items-center justify-between">
                 <div className="flex items-center">
@@ -289,56 +193,44 @@ const AdminDashboard = () => {
                 </span>
               </div>
             ))}
-          </CardContent>
-        </Card>
+          </div>
+        </StandardCard>
       </div>
 
-      {/* Recent Activity */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center">
-            <TrendingUp className="h-5 w-5 mr-2" />
-            Recent API Activity
-          </CardTitle>
-          <CardDescription>
-            Latest API calls and system activity
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {recentActivity.length > 0 ? (
-            <div className="space-y-3">
-              {recentActivity.map((activity, index) => (
-                <div key={index} className="flex items-center justify-between p-3 border rounded">
-                  <div className="flex items-center gap-3">
-                    <Badge className={activity.status_code < 400 ? "bg-api-success/10 text-api-success" : "bg-destructive/10 text-destructive"}>
-                      {activity.status_code}
-                    </Badge>
-                    <div>
-                      <p className="text-sm font-medium">{activity.method} {activity.endpoint_path}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {activity.profiles?.username || 'Unknown user'}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="text-right">
+      <StandardCard title="Recent API Activity" icon={TrendingUp} description="Latest API calls and system activity">
+        {recentActivity.length > 0 ? (
+          <div className="space-y-3">
+            {recentActivity.map((activity, index) => (
+              <div key={index} className="flex items-center justify-between p-3 border rounded">
+                <div className="flex items-center gap-3">
+                  <Badge className={activity.status_code < 400 ? "bg-api-success/10 text-api-success" : "bg-destructive/10 text-destructive"}>
+                    {activity.status_code}
+                  </Badge>
+                  <div>
+                    <p className="text-sm font-medium">{activity.method} {activity.endpoint_path}</p>
                     <p className="text-xs text-muted-foreground">
-                      {formatDate(activity.timestamp)}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {activity.response_time_ms}ms
+                      {activity.profiles?.username || 'Unknown user'}
                     </p>
                   </div>
                 </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-8 text-muted-foreground">
-              No recent activity found
-            </div>
-          )}
-        </CardContent>
-      </Card>
-    </div>
+                <div className="text-right">
+                  <p className="text-xs text-muted-foreground">
+                    {formatDate(activity.timestamp)}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {activity.response_time_ms}ms
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-8 text-muted-foreground">
+            No recent activity found
+          </div>
+        )}
+      </StandardCard>
+    </DashboardPage>
   );
 };
 

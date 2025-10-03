@@ -1,4 +1,4 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { StandardCard } from "@/components/ui/StandardCard";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Badge } from "@/components/ui/badge";
@@ -30,44 +30,35 @@ export function ThemeSettings() {
   ];
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          Theme Settings
-          <Badge variant="outline" className="ml-auto">
-            Currently: {actualTheme}
-          </Badge>
-        </CardTitle>
-        <CardDescription>
-          Configure the application theme. Changes apply system-wide for all users.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <RadioGroup value={theme} onValueChange={setTheme}>
-          <div className="grid gap-4">
-            {themeOptions.map((option) => {
-              const Icon = option.icon;
-              return (
-                <div key={option.value} className="flex items-center space-x-3">
-                  <RadioGroupItem value={option.value} id={option.value} />
-                  <Label 
-                    htmlFor={option.value} 
-                    className="flex items-center gap-3 cursor-pointer flex-1"
-                  >
-                    <Icon className="h-4 w-4 text-muted-foreground" />
-                    <div>
-                      <div className="font-medium">{option.label}</div>
-                      <div className="text-sm text-muted-foreground">
-                        {option.description}
-                      </div>
+    <StandardCard
+      title="Theme Settings"
+      description="Configure the application theme. Changes apply system-wide for all users."
+      badge={{ text: `Currently: ${actualTheme}`, variant: "outline" }}
+    >
+      <RadioGroup value={theme} onValueChange={setTheme}>
+        <div className="grid gap-4">
+          {themeOptions.map((option) => {
+            const Icon = option.icon;
+            return (
+              <div key={option.value} className="flex items-center space-x-3">
+                <RadioGroupItem value={option.value} id={option.value} />
+                <Label 
+                  htmlFor={option.value} 
+                  className="flex items-center gap-3 cursor-pointer flex-1"
+                >
+                  <Icon className="h-4 w-4 text-muted-foreground" />
+                  <div>
+                    <div className="font-medium">{option.label}</div>
+                    <div className="text-sm text-muted-foreground">
+                      {option.description}
                     </div>
-                  </Label>
-                </div>
-              );
-            })}
-          </div>
-        </RadioGroup>
-      </CardContent>
-    </Card>
+                  </div>
+                </Label>
+              </div>
+            );
+          })}
+        </div>
+      </RadioGroup>
+    </StandardCard>
   );
 }

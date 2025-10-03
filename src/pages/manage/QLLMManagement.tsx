@@ -1,15 +1,15 @@
 import { useState, useEffect } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { DashboardPage } from "@/components/layout/StandardPage";
+import { StandardCard, StatCard } from "@/components/ui/StandardCard";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import PageLayout from "@/components/layout/PageLayout";
-import Section from "@/components/layout/Section";
 import { MessageSquare, Plus, Upload, Play } from 'lucide-react';
 import { LanguageModel, FineTuningJob, Conversation, InferenceJob, Dataset } from "@/types/qllm";
 import { ModelCard } from "@/components/qllm/ModelCard";
 import { CreateModelDialog } from "@/components/qllm/CreateModelDialog";
+import { adaptLanguageModelToDisplayable } from '@/lib/adapters';
 
 const QLLMManagement = () => {
   const { toast } = useToast();
@@ -22,7 +22,6 @@ const QLLMManagement = () => {
   const [showCreateModelDialog, setShowCreateModelDialog] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Mock data initialization
   useEffect(() => {
     const mockModels: LanguageModel[] = [
       {
@@ -124,7 +123,6 @@ const QLLMManagement = () => {
     }, 1000);
   }, []);
 
-  // Simulate fine-tuning progress updates
   useEffect(() => {
     const interval = setInterval(() => {
       setModels(prevModels =>
@@ -194,140 +192,106 @@ const QLLMManagement = () => {
     });
   };
 
-  if (isLoading) {
-    return (
-      <PageLayout>
-        <Section>
-          <div className="max-w-7xl mx-auto">
-            <div className="animate-pulse space-y-4">
-              <div className="h-8 bg-muted rounded w-1/3"></div>
-              <div className="h-4 bg-muted rounded w-1/2"></div>
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {[1, 2, 3].map(i => (
-                  <div key={i} className="h-64 bg-muted rounded"></div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </Section>
-      </PageLayout>
-    );
-  }
-
   return (
-    <PageLayout>
-      <Section>
-        <div className="max-w-7xl mx-auto">
-          {/* Header */}
-          <div className="mb-8">
-            <div className="flex items-center justify-between">
-              <div>
-                <h1 className="text-4xl font-bold text-foreground mb-4 flex items-center gap-3">
-                  <MessageSquare className="h-10 w-10 text-blue-600" />
-                  QLLM Management
-                </h1>
-                <p className="text-xl text-muted-foreground">
-                  Create, fine-tune, and manage quantum-enhanced language models for advanced conversational AI.
-                </p>
-              </div>
-              <div className="flex items-center gap-4">
-                <Button variant="outline">
-                  <Upload className="h-4 w-4 mr-2" />
-                  Upload Dataset
-                </Button>
-                <Button variant="outline">
-                  <Play className="h-4 w-4 mr-2" />
-                  Run Inference
-                </Button>
-                <CreateModelDialog
-                  open={showCreateModelDialog}
-                  onOpenChange={setShowCreateModelDialog}
-                  onCreateModel={handleCreateModel}
-                />
-                <DialogTrigger asChild>
-                  <Button 
-                    className="bg-gradient-to-r from-blue-600 to-indigo-600"
-                    onClick={() => setShowCreateModelDialog(true)}
-                  >
-                    <Plus className="h-4 w-4 mr-2" />
-                    Create Model
-                  </Button>
-                </DialogTrigger>
-              </div>
-            </div>
-          </div>
-
-          <Tabs defaultValue="models" className="space-y-6">
-            <TabsList className="grid w-full grid-cols-5">
-              <TabsTrigger value="models">Models</TabsTrigger>
-              <TabsTrigger value="fine-tuning">Fine-tuning</TabsTrigger>
-              <TabsTrigger value="conversations">Conversations</TabsTrigger>
-              <TabsTrigger value="inference">Inference</TabsTrigger>
-              <TabsTrigger value="analytics">Analytics</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="models" className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-                {models.map((model) => (
-                  <ModelCard
-                    key={model.id}
-                    model={model}
-                    onSelect={setSelectedModel}
-                    onStartFineTuning={handleStartFineTuning}
-                    onStopFineTuning={handleStopFineTuning}
-                    onDelete={handleDeleteModel}
-                  />
-                ))}
-              </div>
-            </TabsContent>
-
-            <TabsContent value="fine-tuning" className="space-y-6">
-              <Card>
-                <CardContent className="py-8 text-center">
-                  <MessageSquare className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-muted-foreground">
-                    Fine-tuning jobs will appear here when models are being trained.
-                  </p>
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            <TabsContent value="conversations" className="space-y-6">
-              <Card>
-                <CardContent className="py-8 text-center">
-                  <MessageSquare className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-muted-foreground">
-                    Conversation history and analytics will be displayed here.
-                  </p>
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            <TabsContent value="inference" className="space-y-6">
-              <Card>
-                <CardContent className="py-8 text-center">
-                  <MessageSquare className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-muted-foreground">
-                    Active inference jobs and results will be shown here.
-                  </p>
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            <TabsContent value="analytics" className="space-y-6">
-              <Card>
-                <CardContent className="py-8 text-center">
-                  <MessageSquare className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-muted-foreground">
-                    Model performance analytics and insights will be available here.
-                  </p>
-                </CardContent>
-              </Card>
-            </TabsContent>
-          </Tabs>
+    <DashboardPage
+      title="QLLM Management"
+      description="Create, fine-tune, and manage quantum-enhanced language models for advanced conversational AI."
+      actions={
+        <div className="flex items-center gap-4">
+          <Button variant="outline">
+            <Upload className="h-4 w-4 mr-2" />
+            Upload Dataset
+          </Button>
+          <Button variant="outline">
+            <Play className="h-4 w-4 mr-2" />
+            Run Inference
+          </Button>
+          <CreateModelDialog
+            open={showCreateModelDialog}
+            onOpenChange={setShowCreateModelDialog}
+            onCreateModel={async () => handleCreateModel()}
+          />
+          <DialogTrigger asChild>
+            <Button 
+              className="bg-gradient-to-r from-blue-600 to-indigo-600"
+              onClick={() => setShowCreateModelDialog(true)}
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Create Model
+            </Button>
+          </DialogTrigger>
         </div>
-      </Section>
-    </PageLayout>
+      }
+    >
+      <Tabs defaultValue="models" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-5">
+          <TabsTrigger value="models">Models</TabsTrigger>
+          <TabsTrigger value="fine-tuning">Fine-tuning</TabsTrigger>
+          <TabsTrigger value="conversations">Conversations</TabsTrigger>
+          <TabsTrigger value="inference">Inference</TabsTrigger>
+          <TabsTrigger value="analytics">Analytics</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="models" className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+            {models.map((model) => (
+              <ModelCard
+                key={model.id}
+                model={adaptLanguageModelToDisplayable(model)}
+                onSelect={() => setSelectedModel(model)}
+                onStartFineTuning={handleStartFineTuning}
+                onStopFineTuning={handleStopFineTuning}
+                onDelete={handleDeleteModel}
+              />
+            ))}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="fine-tuning" className="space-y-6">
+          <StandardCard title="Fine-tuning">
+            <div className="py-8 text-center">
+              <MessageSquare className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <p className="text-muted-foreground">
+                Fine-tuning jobs will appear here when models are being trained.
+              </p>
+            </div>
+          </StandardCard>
+        </TabsContent>
+
+        <TabsContent value="conversations" className="space-y-6">
+          <StandardCard title="Conversations">
+            <div className="py-8 text-center">
+              <MessageSquare className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <p className="text-muted-foreground">
+                Conversation history and analytics will be displayed here.
+              </p>
+            </div>
+          </StandardCard>
+        </TabsContent>
+
+        <TabsContent value="inference" className="space-y-6">
+          <StandardCard title="Inference">
+            <div className="py-8 text-center">
+              <MessageSquare className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <p className="text-muted-foreground">
+                Active inference jobs and results will be shown here.
+              </p>
+            </div>
+          </StandardCard>
+        </TabsContent>
+
+        <TabsContent value="analytics" className="space-y-6">
+          <StandardCard title="Analytics">
+            <div className="py-8 text-center">
+              <MessageSquare className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <p className="text-muted-foreground">
+                Model performance analytics and insights will be available here.
+              </p>
+            </div>
+          </StandardCard>
+        </TabsContent>
+      </Tabs>
+    </DashboardPage>
   );
 };
 

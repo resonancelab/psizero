@@ -68,24 +68,35 @@ export const useOrganizations = () => {
   const { user } = useAuth();
 
   const fetchOrganizations = async () => {
+    console.log('🔄 [useOrganizations] fetchOrganizations called');
+    
     try {
       setIsLoading(true);
       
+      console.log('📡 [useOrganizations] Making API request to /organizations...');
       const response = await psiZeroApi.client.get<OrganizationsListResponse>('/organizations');
+      
+      console.log('📡 [useOrganizations] Response received:', {
+        status: response.status,
+        hasError: !!response.error,
+        hasData: !!response.data
+      });
       
       if (response.error || !response.data) {
         throw new Error(response.error || 'Failed to fetch organizations');
       }
       
       const typedOrganizations = response.data.organizations;
+      console.log('🏢 [useOrganizations] Organizations fetched:', typedOrganizations.length);
       setOrganizations(typedOrganizations);
       
       // Set current organization to first one if none selected
       if (typedOrganizations.length > 0 && !currentOrganization) {
+        console.log('🏢 [useOrganizations] Setting current organization to first one');
         setCurrentOrganization(typedOrganizations[0]);
       }
     } catch (error) {
-      console.error('Error fetching organizations:', error);
+      console.error('❌ [useOrganizations] Error fetching organizations:', error);
       toast({
         title: "Error",
         description: "Failed to fetch organizations",
@@ -94,6 +105,7 @@ export const useOrganizations = () => {
       setOrganizations([]);
     } finally {
       setIsLoading(false);
+      console.log('✅ [useOrganizations] fetchOrganizations completed');
     }
   };
 
@@ -337,9 +349,13 @@ export const useOrganizations = () => {
   };
 
   useEffect(() => {
+    console.log('🏢 [useOrganizations] useEffect triggered, user:', user?.email || 'null');
+    
     if (user) {
+      console.log('🏢 [useOrganizations] User found, fetching organizations...');
       fetchOrganizations();
     } else {
+      console.log('🏢 [useOrganizations] No user, clearing organizations...');
       // Clear organizations when user logs out
       setOrganizations([]);
       setCurrentOrganization(null);

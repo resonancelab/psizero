@@ -202,7 +202,7 @@ const IChing = () => {
                     Complete process for hexagram evolution from question input to wisdom extraction
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="flex justify-center">
                   <MermaidDiagram
                     chart={`
                       graph TD
@@ -279,7 +279,7 @@ const IChing = () => {
                     <CardTitle>Hexagram Evolution Sequence</CardTitle>
                     <CardDescription>How hexagrams transform through entropy dynamics</CardDescription>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="flex justify-center">
                     <MermaidDiagram
                       chart={`
                         sequenceDiagram
@@ -324,7 +324,7 @@ const IChing = () => {
                     <CardTitle>Attractor Landscape Navigation</CardTitle>
                     <CardDescription>How the system finds stable wisdom states</CardDescription>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="flex justify-center">
                     <MermaidDiagram
                       chart={`
                         flowchart TB
@@ -692,9 +692,11 @@ const IChing = () => {
                         <p className="text-sm text-muted-foreground mb-2">"Should I change careers or develop in my current field?"</p>
                         <p className="text-sm text-green-600 dark:text-green-400">Expected: Clear guidance on professional path</p>
                       </div>
-                      <Button size="sm" className="w-full">
-                        Try in Playground
-                        <ArrowRight className="ml-2 h-4 w-4" />
+                      <Button size="sm" className="w-full" asChild>
+                        <Link to="/playground?api=iching&example=career">
+                          Try in Playground
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
                       </Button>
                     </div>
                   </CardContent>
@@ -712,9 +714,11 @@ const IChing = () => {
                         <p className="text-sm text-muted-foreground mb-2">"How can I improve communication in my relationship?"</p>
                         <p className="text-sm text-green-600 dark:text-green-400">Expected: Wisdom on harmony and understanding</p>
                       </div>
-                      <Button size="sm" className="w-full">
-                        Try in Playground
-                        <ArrowRight className="ml-2 h-4 w-4" />
+                      <Button size="sm" className="w-full" asChild>
+                        <Link to="/playground?api=iching&example=relationship">
+                          Try in Playground
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
                       </Button>
                     </div>
                   </CardContent>
@@ -732,9 +736,11 @@ const IChing = () => {
                         <p className="text-sm text-muted-foreground mb-2">"Is this the right time to launch my startup?"</p>
                         <p className="text-sm text-green-600 dark:text-green-400">Expected: Timing and strategic guidance</p>
                       </div>
-                      <Button size="sm" className="w-full">
-                        Try in Playground
-                        <ArrowRight className="ml-2 h-4 w-4" />
+                      <Button size="sm" className="w-full" asChild>
+                        <Link to="/playground?api=iching&example=business">
+                          Try in Playground
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
                       </Button>
                     </div>
                   </CardContent>
@@ -752,9 +758,11 @@ const IChing = () => {
                         <p className="text-sm text-muted-foreground mb-2">"What aspect of myself should I focus on developing?"</p>
                         <p className="text-sm text-green-600 dark:text-green-400">Expected: Personal development insights</p>
                       </div>
-                      <Button size="sm" className="w-full">
-                        Try in Playground
-                        <ArrowRight className="ml-2 h-4 w-4" />
+                      <Button size="sm" className="w-full" asChild>
+                        <Link to="/playground?api=iching&example=personal">
+                          Try in Playground
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
                       </Button>
                     </div>
                   </CardContent>

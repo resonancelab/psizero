@@ -1,0 +1,36 @@
+{
+  "name": "resonnet-cli",
+  "version": "1.0.0",
+  "description": "ResonNet Command Line Interface",
+  "main": "resonnet-cli/index.js",
+  "bin": {
+    "resonnet": "./resonnet-cli/index.js"
+  },
+  "scripts": {
+    "start": "node resonnet-cli/index.js",
+    "server": "node resonnet-server.mjs",
+    "build": "pkg resonnet-cli/index.js -t node18-linux-x64,node18-macos-x64,node18-win-x64 -o dist/resonnet",
+    "test": "node test-cli.js"
+  },
+  "keywords": [
+    "resonnet",
+    "cli",
+    "quantum",
+    "network"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "commander": "^11.1.0",
+    "chalk": "^5.3.0",
+    "ora": "^7.0.1",
+    "inquirer": "^9.2.12",
+    "cli-table3": "^0.6.3",
+    "ws": "^8.16.0",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "pkg": "^5.8.1"
+  },
+  "type": "module"
+}

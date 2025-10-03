@@ -13,7 +13,7 @@ const PageLayout = ({
   showFooter = true
 }: PageLayoutProps) => {
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen flex flex-col">
       {showNavigation && <Navigation />}
       <main className="flex-1">{children}</main>
       {showFooter && <Footer />}

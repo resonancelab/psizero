@@ -1,72 +1,43 @@
-import { useState } from "react";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Lock, AlertTriangle } from "lucide-react";
+import { z } from 'zod';
+import { BaseDialog } from '@/components/ui/BaseDialog';
 import { useToast } from "@/hooks/use-toast";
 import psiZeroApi from "@/lib/api/index";
+import { Lock } from 'lucide-react';
+import { Input } from './ui/input';
+import { Label } from './ui/label';
+
+const passwordChangeSchema = z.object({
+  current_password: z.string().min(1, "Current password is required"),
+  new_password: z.string().min(12, "Password must be at least 12 characters long"),
+  confirm_password: z.string().min(12, "Password must be at least 12 characters long"),
+}).refine((data) => data.new_password === data.confirm_password, {
+  message: "Passwords don't match",
+  path: ["confirm_password"],
+});
+
+type PasswordChangeFormData = z.infer<typeof passwordChangeSchema>;
 
 interface PasswordChangeDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-interface ChangePasswordRequest {
-  current_password: string;
-  new_password: string;
-}
-
-interface ChangePasswordResponse {
-  message: string;
-}
-
 const PasswordChangeDialog = ({ open, onOpenChange }: PasswordChangeDialogProps) => {
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (newPassword !== confirmPassword) {
-      toast({
-        title: "Error",
-        description: "New passwords don't match",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (newPassword.length < 12) {
-      toast({
-        title: "Error",
-        description: "Password must be at least 12 characters long",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setIsLoading(true);
-    
+  const onSubmit = async (data: PasswordChangeFormData) => {
     try {
-      const requestData: ChangePasswordRequest = {
-        current_password: currentPassword,
-        new_password: newPassword
-      };
-
-      const response = await psiZeroApi.client.post<ChangePasswordResponse>('/v1/auth/change-password', requestData);
+      const response = await psiZeroApi.client.post('/v1/auth/change-password', {
+        current_password: data.current_password,
+        new_password: data.new_password,
+      });
 
       if (response.data) {
         toast({
           title: "Password Updated",
           description: "Your password has been changed successfully.",
         });
-        
-        handleClose();
+        onOpenChange(false);
       }
     } catch (error: Error | unknown) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to update password';
@@ -75,106 +46,54 @@ const PasswordChangeDialog = ({ open, onOpenChange }: PasswordChangeDialogProps)
         description: errorMessage,
         variant: "destructive",
       });
-    } finally {
-      setIsLoading(false);
     }
   };
 
-  const handleClose = () => {
-    setCurrentPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
-    onOpenChange(false);
-  };
-
   return (
-    <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Lock className="h-5 w-5 text-api-secondary" />
-            Change Password
-          </DialogTitle>
-          <DialogDescription>
-            Enter your current password and choose a new one.
-          </DialogDescription>
-        </DialogHeader>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
+    <BaseDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Change Password"
+      description="Enter your current password and choose a new one."
+      schema={passwordChangeSchema}
+      onSubmit={onSubmit}
+      submitText="Update Password"
+    >
+      {(form) => (
+        <>
           <div className="space-y-2">
-            <Label htmlFor="currentPassword">Current Password</Label>
+            <Label htmlFor="current_password">Current Password</Label>
             <Input
-              id="currentPassword"
+              id="current_password"
               type="password"
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
+              {...form.register("current_password")}
               placeholder="Enter current password"
               required
             />
           </div>
-
           <div className="space-y-2">
-            <Label htmlFor="newPassword">New Password</Label>
+            <Label htmlFor="new_password">New Password</Label>
             <Input
-              id="newPassword"
+              id="new_password"
               type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
+              {...form.register("new_password")}
               placeholder="Enter new password (min 12 characters)"
               required
-              minLength={12}
             />
           </div>
-
           <div className="space-y-2">
-            <Label htmlFor="confirmPassword">Confirm New Password</Label>
+            <Label htmlFor="confirm_password">Confirm New Password</Label>
             <Input
-              id="confirmPassword"
+              id="confirm_password"
               type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
+              {...form.register("confirm_password")}
               placeholder="Confirm new password"
               required
             />
           </div>
-
-          {newPassword && confirmPassword && newPassword !== confirmPassword && (
-            <Alert>
-              <AlertTriangle className="h-4 w-4" />
-              <AlertDescription>
-                Passwords don't match
-              </AlertDescription>
-            </Alert>
-          )}
-
-          {newPassword && newPassword.length > 0 && newPassword.length < 12 && (
-            <Alert>
-              <AlertTriangle className="h-4 w-4" />
-              <AlertDescription>
-                Password must be at least 12 characters long
-              </AlertDescription>
-            </Alert>
-          )}
-
-          <DialogFooter>
-            <Button 
-              type="button" 
-              variant="outline" 
-              onClick={handleClose}
-              disabled={isLoading}
-            >
-              Cancel
-            </Button>
-            <Button 
-              type="submit" 
-              disabled={isLoading || !currentPassword || !newPassword || newPassword !== confirmPassword}
-            >
-              {isLoading ? "Updating..." : "Update Password"}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+        </>
+      )}
+    </BaseDialog>
   );
 };
 

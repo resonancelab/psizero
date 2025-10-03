@@ -22,34 +22,34 @@ import {
 export const getStatusBadge = (status: string) => {
   switch (status) {
     case 'ready':
-      return <Badge className="bg-green-500">Ready</Badge>;
+      return { text: 'Ready', variant: 'default' as const };
     case 'fine-tuning':
-      return <Badge className="bg-blue-500">Fine-tuning</Badge>;
+      return { text: 'Fine-tuning', variant: 'default' as const };
     case 'training':
-      return <Badge className="bg-orange-500">Training</Badge>;
+      return { text: 'Training', variant: 'default' as const };
     case 'deploying':
-      return <Badge className="bg-purple-500">Deploying</Badge>;
+      return { text: 'Deploying', variant: 'default' as const };
     case 'error':
-      return <Badge variant="destructive">Error</Badge>;
+      return { text: 'Error', variant: 'destructive' as const };
     default:
-      return <Badge variant="outline">{status}</Badge>;
+      return { text: status, variant: 'outline' as const };
   }
 };
 
 export const getStatusIcon = (status: string) => {
   switch (status) {
     case 'ready':
-      return <CheckCircle2 className="h-4 w-4 text-green-500" />;
+      return CheckCircle2;
     case 'fine-tuning':
-      return <RefreshCw className="h-4 w-4 text-blue-500 animate-spin" />;
+      return RefreshCw;
     case 'training':
-      return <Cpu className="h-4 w-4 text-orange-500 animate-pulse" />;
+      return Cpu;
     case 'deploying':
-      return <Zap className="h-4 w-4 text-purple-500" />;
+      return Zap;
     case 'error':
-      return <AlertCircle className="h-4 w-4 text-red-500" />;
+      return AlertCircle;
     default:
-      return <Activity className="h-4 w-4" />;
+      return Activity;
   }
 };
 

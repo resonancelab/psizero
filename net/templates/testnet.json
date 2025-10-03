@@ -1,0 +1,93 @@
+{
+  "network": {
+    "name": "resonnet-testnet",
+    "type": "testnet",
+    "chainId": 7357,
+    "version": "1.0.0"
+  },
+  "quantum": {
+    "primeAnchors": [
+      { "name": "Alpha", "primes": [2, 3, 5] },
+      { "name": "Beta", "primes": [3, 5, 7] },
+      { "name": "Gamma", "primes": [5, 7, 11] },
+      { "name": "Delta", "primes": [7, 11, 13] },
+      { "name": "Epsilon", "primes": [11, 13, 17] },
+      { "name": "Zeta", "primes": [13, 17, 19] },
+      { "name": "Eta", "primes": [17, 19, 23] },
+      { "name": "Theta", "primes": [19, 23, 29] }
+    ],
+    "coherenceThreshold": 0.85
+  },
+  "validators": {
+    "primary": [
+      { "id": "V1", "stake": 100000, "port": 8551 },
+      { "id": "V2", "stake": 100000, "port": 8552 },
+      { "id": "V3", "stake": 100000, "port": 8553 }
+    ],
+    "secondary": [
+      { "id": "S1", "stake": 50000, "port": 8554 },
+      { "id": "S2", "stake": 50000, "port": 8555 }
+    ],
+    "observer": [
+      { "id": "O1", "stake": 10000, "port": 8556 },
+      { "id": "O2", "stake": 10000, "port": 8557 }
+    ]
+  },
+  "synchronization": {
+    "method": "prime-phase-lock",
+    "frequencies": {
+      "2": 2.0, "3": 3.0, "5": 5.0, "7": 7.0,
+      "11": 11.0, "13": 13.0, "17": 17.0, "19": 19.0
+    },
+    "ntpServer": "pool.ntp.org",
+    "syncInterval": 1000
+  },
+  "services": [
+    {
+      "name": "resonnet-server",
+      "type": "resonnet-server",
+      "port": 8545,
+      "enabled": true
+    },
+    {
+      "name": "websocket-server",
+      "type": "websocket",
+      "port": 8546,
+      "enabled": true
+    },
+    {
+      "name": "api-gateway",
+      "type": "gateway",
+      "port": 3000,
+      "enabled": true
+    }
+  ],
+  "nodes": [
+    {
+      "name": "validator-1",
+      "type": "validator",
+      "id": "V1",
+      "port": 8551,
+      "dataDir": "data/validator-1"
+    },
+    {
+      "name": "validator-2",
+      "type": "validator",
+      "id": "V2",
+      "port": 8552,
+      "dataDir": "data/validator-2"
+    },
+    {
+      "name": "validator-3",
+      "type": "validator",
+      "id": "V3",
+      "port": 8553,
+      "dataDir": "data/validator-3"
+    }
+  ],
+  "endpoints": {
+    "rpc": "http://localhost:8545",
+    "ws": "ws://localhost:8546",
+    "api": "http://localhost:3000"
+  }
+}

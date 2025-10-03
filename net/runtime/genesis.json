@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "timestamp": "2025-07-13T08:07:29Z",
+  "height": 0,
+  "hash": "0x",
+  "parentHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+  "stateRoot": "0x7265736f6e6e65740000000000000000000000000000000000000000000000",
+  "identities": {
+    "system": [
+      {"did": "did:resonet:genesis", "role": "genesis_authority"},
+      {"did": "did:resonet:network", "role": "network_controller"},
+      {"did": "did:resonet:treasury", "role": "treasury_manager"},
+      {"did": "did:resonet:governance", "role": "governance_coordinator"},
+      {"did": "did:resonet:security", "role": "security_auditor"}
+    ]
+  },
+  "domains": {
+    "root": "resonet",
+    "system": ["identity", "governance", "treasury", "security"],
+    "test": ["testnet", "sandbox"]
+  }
+}

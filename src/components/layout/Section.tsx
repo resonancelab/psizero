@@ -8,32 +8,34 @@ interface SectionProps {
   padding?: "sm" | "md" | "lg" | "xl";
 }
 
-const Section = ({ 
-  children, 
-  className, 
+const paddingClasses = {
+  sm: "py-8",
+  md: "py-12",
+  lg: "py-16",
+  xl: "py-24",
+};
+
+const backgroundClasses = {
+  default: "bg-background",
+  muted: "bg-muted",
+  gradient: "bg-gradient-to-b from-blue-600 to-blue-800",
+};
+
+const Section = ({
+  children,
+  className,
   containerClassName,
-  background = "default", 
-  padding = "lg" 
+  background = "default",
+  padding = "lg"
 }: SectionProps) => {
-  const backgroundClasses = {
-    default: "bg-background",
-    muted: "bg-muted/30", 
-    gradient: "bg-gradient-hero"
-  };
-
-  const paddingClasses = {
-    sm: "py-12",
-    md: "py-16", 
-    lg: "py-24",
-    xl: "py-32"
-  };
-
   return (
-    <section className={cn(
-      backgroundClasses[background],
-      paddingClasses[padding],
-      className
-    )}>
+    <section
+      className={cn(
+        paddingClasses[padding],
+        backgroundClasses[background],
+        className
+      )}
+    >
       <div className={cn("container mx-auto px-4", containerClassName)}>
         {children}
       </div>

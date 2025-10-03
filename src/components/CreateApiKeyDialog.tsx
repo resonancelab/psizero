@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { z } from 'zod';
+import { BaseDialog } from "@/components/ui/BaseDialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Copy, Key, AlertTriangle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { Button } from "./ui/button";
 
 interface CreateApiKeyDialogProps {
   open: boolean;
@@ -13,32 +14,20 @@ interface CreateApiKeyDialogProps {
   onCreateKey: (name: string) => Promise<string | null>;
 }
 
+const schema = z.object({
+  name: z.string().min(1, "Please enter a name for your API key"),
+});
+
+type FormData = z.infer<typeof schema>;
+
 const CreateApiKeyDialog = ({ open, onOpenChange, onCreateKey }: CreateApiKeyDialogProps) => {
-  const [name, setName] = useState("");
-  const [isCreating, setIsCreating] = useState(false);
   const [createdKey, setCreatedKey] = useState<string | null>(null);
   const { toast } = useToast();
 
-  const handleCreate = async () => {
-    if (!name.trim()) {
-      toast({
-        title: "Error",
-        description: "Please enter a name for your API key",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setIsCreating(true);
-    try {
-      const newKey = await onCreateKey(name.trim());
-      if (newKey) {
-        setCreatedKey(newKey);
-      }
-    } catch (error) {
-      console.error('Error creating API key:', error);
-    } finally {
-      setIsCreating(false);
+  const handleSubmit = async (data: FormData) => {
+    const newKey = await onCreateKey(data.name);
+    if (newKey) {
+      setCreatedKey(newKey);
     }
   };
 
@@ -53,41 +42,23 @@ const CreateApiKeyDialog = ({ open, onOpenChange, onCreateKey }: CreateApiKeyDia
   };
 
   const handleClose = () => {
-    setName("");
     setCreatedKey(null);
     onOpenChange(false);
   };
 
-  return (
-    <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Key className="h-5 w-5 text-api-secondary" />
-            Create New API Key
-          </DialogTitle>
-          <DialogDescription>
-            {!createdKey 
-              ? "Create a new API key to access our services. Give it a descriptive name to help you identify it later."
-              : "Your API key has been created! Make sure to copy it now as you won't be able to see it again."
-            }
-          </DialogDescription>
-        </DialogHeader>
-
-        {!createdKey ? (
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="keyName">API Key Name</Label>
-              <Input
-                id="keyName"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="e.g., Production Key, Development Key"
-                disabled={isCreating}
-              />
-            </div>
-          </div>
-        ) : (
+  if (createdKey) {
+    return (
+      <BaseDialog
+        open={open}
+        onOpenChange={handleClose}
+        title="API Key Created"
+        description="Your API key has been created! Make sure to copy it now as you won't be able to see it again."
+        schema={z.object({})}
+        onSubmit={async () => {}}
+        submitText="I've saved my API key"
+        onCancel={handleClose}
+      >
+        {() => (
           <div className="space-y-4">
             <Alert>
               <AlertTriangle className="h-4 w-4" />
@@ -115,25 +86,31 @@ const CreateApiKeyDialog = ({ open, onOpenChange, onCreateKey }: CreateApiKeyDia
             </div>
           </div>
         )}
+      </BaseDialog>
+    );
+  }
 
-        <DialogFooter>
-          {!createdKey ? (
-            <>
-              <Button variant="outline" onClick={handleClose} disabled={isCreating}>
-                Cancel
-              </Button>
-              <Button onClick={handleCreate} disabled={isCreating}>
-                {isCreating ? "Creating..." : "Create API Key"}
-              </Button>
-            </>
-          ) : (
-            <Button onClick={handleClose} className="w-full">
-              I've saved my API key
-            </Button>
-          )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+  return (
+    <BaseDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Create New API Key"
+      description="Create a new API key to access our services. Give it a descriptive name to help you identify it later."
+      schema={schema}
+      onSubmit={handleSubmit}
+      submitText="Create API Key"
+    >
+      {(form) => (
+        <div className="space-y-2">
+          <Label htmlFor="name">API Key Name</Label>
+          <Input
+            id="name"
+            {...form.register("name")}
+            placeholder="e.g., Production Key, Development Key"
+          />
+        </div>
+      )}
+    </BaseDialog>
   );
 };
 

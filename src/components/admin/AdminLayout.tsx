@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { LogOut, Shield } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { StandardPage } from "../layout/StandardPage";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -20,25 +21,22 @@ export function AdminLayout({ children }: AdminLayoutProps) {
 
   if (!isSysadmin) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
+      <StandardPage
+        title="Access Denied"
+        description="You need system administrator privileges to access this area."
+      >
         <div className="text-center">
-          <Shield className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-foreground mb-2">Access Denied</h1>
-          <p className="text-muted-foreground mb-4">
-            You need system administrator privileges to access this area.
-          </p>
           <Button onClick={() => navigate('/')} variant="outline">
             Go Home
           </Button>
         </div>
-      </div>
+      </StandardPage>
     );
   }
 
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background">
-        {/* Global Header */}
         <header className="fixed top-0 left-0 right-0 h-12 flex items-center justify-between border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 z-50">
           <div className="flex items-center">
             <SidebarTrigger className="ml-2" />

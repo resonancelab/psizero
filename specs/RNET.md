@@ -514,19 +514,24 @@ Options & settings recap (what a space can configure)
 	•	Basis
 	•	primes[], order (ascending/learned), cutoff
 	•	Impact: dimensionality, bandwidth, compute budget
-	•	Phases
+	
+  •	Phases
 	•	Golden/silver toggles; custom phase arrays
 	•	Impact: stability of non-local locking
-	•	Operators
+	
+  •	Operators
 	•	Mixer (γ, β, T), resonanceTarget, localityBias, optional semantic kernel
 	•	Impact: convergence speed vs. exploration
-	•	Entropy Field
+	
+  •	Entropy Field
 	•	λ (damping), plateau/collapse thresholds
 	•	Impact: timing of “collapse” (agreement) events
-	•	Policy
+	
+  •	Policy
 	•	max members, publishHz, history depth, guest access
 	•	Impact: cost control and multi-tenant fairness
-	•	Roles/ACL
+	
+  •	Roles/ACL
 	•	owner/admin/writer/reader gating for mutating deltas vs. read-only sync
 
 ⸻

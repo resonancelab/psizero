@@ -9,6 +9,7 @@ class ApiAuthService {
   private config: ApiKeyConfig | null = null;
 
   constructor() {
+    console.log('🔧 [ApiAuthService] Constructor called');
     this.loadFromStorage();
   }
 
@@ -211,22 +212,24 @@ class ApiAuthService {
    * Auto-create a demo API key if one doesn't exist (invisible to user)
    */
   async ensureDemoApiKey(): Promise<{ success: boolean; error?: string }> {
+    console.log('🎯 [ensureDemoApiKey] Called');
+    
     try {
       // If we already have an API key configured, we're good
       if (this.apiKey) {
-        console.log('[DEBUG] Demo API key already exists');
+        console.log('✅ [ensureDemoApiKey] Demo API key already exists');
         return { success: true };
       }
 
-      console.log('[DEBUG] Auto-creating demo API key...');
+      console.log('🔑 [ensureDemoApiKey] Auto-creating demo API key...');
       
       // For demo mode, we'll use a fallback approach since JWT auth isn't required for demos
       // Check if we have a JWT token for API key creation (optional for demos)
       const jwtToken = apiClient.getJwtToken();
-      console.log('[DEBUG] JWT token available for API key creation:', !!jwtToken);
+      console.log('🎫 [ensureDemoApiKey] JWT token available for API key creation:', !!jwtToken);
       
       if (!jwtToken) {
-        console.log('[DEBUG] No JWT session available - enabling demo mode with fallback key');
+        console.log('🔓 [ensureDemoApiKey] No JWT session available - enabling demo mode with fallback key');
         // For demos, we don't require login - use a special demo key
         this.setApiKey('pk_live_e1c38ae8_demo_key_for_testing', 'local');
         return { success: true };
@@ -296,9 +299,12 @@ class ApiAuthService {
    * Load configuration from localStorage
    */
   private loadFromStorage(): void {
+    console.log('🎯 [loadFromStorage] ENTRY - Before any operations');
     try {
+      console.log('🎯 [loadFromStorage] Getting localStorage items...');
       const storedKey = localStorage.getItem(API_KEY_STORAGE_KEY);
       const storedConfig = localStorage.getItem(API_CONFIG_STORAGE_KEY);
+      console.log('🎯 [loadFromStorage] Retrieved localStorage items successfully');
 
       console.log('🔍 [apiAuth.loadFromStorage] Starting auth config load:', {
         hasStoredKey: !!storedKey,
@@ -327,10 +333,14 @@ class ApiAuthService {
         });
 
         // CRITICAL: Update API client - this might overwrite JWT tokens!
-        console.log('🔑 [apiAuth.loadFromStorage] Setting API key on client...');
+        console.log('🔑 [apiAuth.loadFromStorage] About to set API key on client...');
         const previousApiKey = apiClient.getApiKey();
+        console.log('🎯 [loadFromStorage] Calling apiClient.setApiKey...');
         apiClient.setApiKey(this.apiKey);
+        console.log('🎯 [loadFromStorage] Called apiClient.setApiKey successfully');
+        console.log('🎯 [loadFromStorage] Calling apiClient.updateConfig...');
         apiClient.updateConfig({ baseURL: this.config.baseUrl });
+        console.log('🎯 [loadFromStorage] Called apiClient.updateConfig successfully');
         
         console.log('🔄 [apiAuth.loadFromStorage] API client key changed:', {
           previous: previousApiKey ? `${previousApiKey.substring(0, 20)}...` : 'null',
@@ -340,7 +350,9 @@ class ApiAuthService {
       } else {
         console.log('📦 [apiAuth.loadFromStorage] No stored auth config found');
       }
+      console.log('🎯 [loadFromStorage] EXIT - Completed successfully');
     } catch (error) {
+      console.error('🚨 [loadFromStorage] CRASH detected in loadFromStorage:', error);
       console.warn('Failed to load API config from storage:', error);
       this.clearStorage();
     }

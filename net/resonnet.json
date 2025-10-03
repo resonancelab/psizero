@@ -1,0 +1,22 @@
+{
+  "network": {
+    "name": "test-network",
+    "chainId": 1337,
+    "consensus": "proof-of-resonance"
+  },
+  "nodes": {
+    "test-node": {
+      "type": "validator",
+      "port": 8545,
+      "endpoint": "http://localhost:8545",
+      "wsEndpoint": "ws://localhost:8546",
+      "p2pPort": 30303,
+      "enabled": true
+    }
+  },
+  "deployment": {
+    "mode": "local",
+    "dataDir": "./data",
+    "logsDir": "./logs"
+  }
+}

@@ -270,7 +270,7 @@ const QCR = () => {
                     Complete process for simulating consciousness through triadic resonance and cognitive mode interactions
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="flex justify-center">
                   <MermaidDiagram
                     chart={`
                       graph TD
@@ -352,7 +352,7 @@ const QCR = () => {
                     <CardTitle>Triadic Resonance Formation</CardTitle>
                     <CardDescription>How consciousness emerges from triadic interactions</CardDescription>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="flex justify-center">
                     <MermaidDiagram
                       chart={`
                         graph TB
@@ -400,7 +400,7 @@ const QCR = () => {
                     <CardTitle>Cognitive Mode Interaction</CardTitle>
                     <CardDescription>How different cognitive modes collaborate and compete</CardDescription>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="flex justify-center">
                     <MermaidDiagram
                       chart={`
                         sequenceDiagram
@@ -860,9 +860,11 @@ const QCR = () => {
                         <p className="text-sm text-muted-foreground mb-2">Query: "What is free will?"</p>
                         <p className="text-sm text-muted-foreground">Expected: Multi-perspective analysis</p>
                       </div>
-                      <Button size="sm" className="w-full">
-                        Try in Playground
-                        <ArrowRight className="ml-2 h-4 w-4" />
+                      <Button size="sm" className="w-full" asChild>
+                        <Link to="/playground?api=qcr&example=philosophical">
+                          Try in Playground
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
                       </Button>
                     </div>
                   </CardContent>
@@ -881,9 +883,11 @@ const QCR = () => {
                         <p className="text-sm text-muted-foreground mb-2">Query: "Design a sustainable city"</p>
                         <p className="text-sm text-muted-foreground">Expected: Innovative practical solutions</p>
                       </div>
-                      <Button size="sm" className="w-full">
-                        Try in Playground
-                        <ArrowRight className="ml-2 h-4 w-4" />
+                      <Button size="sm" className="w-full" asChild>
+                        <Link to="/playground?api=qcr&example=creative">
+                          Try in Playground
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
                       </Button>
                     </div>
                   </CardContent>

@@ -1,6 +1,5 @@
-import PageLayout from "@/components/layout/PageLayout";
-import Section from "@/components/layout/Section";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { StandardPage } from "@/components/layout/StandardPage";
+import { StandardCard } from "@/components/ui/StandardCard";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { CheckCircle, AlertTriangle, XCircle, Activity } from "lucide-react";
@@ -68,110 +67,86 @@ const Status = () => {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "operational":
-        return <Badge className="bg-api-success/10 text-api-success">Operational</Badge>;
+        return { text: "Operational", variant: "default" as const };
       case "degraded":
-        return <Badge variant="secondary" className="bg-yellow-500/10 text-yellow-600">Degraded</Badge>;
+        return { text: "Degraded", variant: "secondary" as const };
       case "outage":
-        return <Badge variant="destructive">Outage</Badge>;
+        return { text: "Outage", variant: "destructive" as const };
       default:
-        return <Badge variant="secondary">Unknown</Badge>;
+        return { text: "Unknown", variant: "secondary" as const };
     }
   };
 
   return (
-    <PageLayout>
-      <Section padding="lg">
-        <div className="max-w-4xl mx-auto">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-foreground mb-2">
-              API Status
-            </h1>
-            <p className="text-muted-foreground">
-              Real-time status and performance metrics for all APIFlow services
-            </p>
+    <StandardPage
+      title="API Status"
+      description="Real-time status and performance metrics for all APIFlow services"
+    >
+      <div className="mb-8">
+        <StandardCard
+          title="Overall System Status"
+          icon={CheckCircle}
+          iconClassName="text-api-success"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-lg">All systems operational</span>
+            <Badge className="bg-api-success/10 text-api-success">
+              99.98% Uptime
+            </Badge>
           </div>
+        </StandardCard>
+      </div>
 
-          <div className="mb-8">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <CheckCircle className="h-5 w-5 text-api-success" />
-                  Overall System Status
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="flex items-center justify-between">
-                  <span className="text-lg">All systems operational</span>
-                  <Badge className="bg-api-success/10 text-api-success">
-                    99.98% Uptime
-                  </Badge>
+      <div className="mb-8">
+        <h2 className="text-2xl font-semibold mb-4">Service Status</h2>
+        <div className="space-y-4">
+          {services.map((service) => (
+            <StandardCard
+              key={service.name}
+              title={service.name}
+              icon={service.icon}
+              iconClassName={getStatusColor(service.status)}
+              badge={getStatusBadge(service.status)}
+            >
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <span className="text-muted-foreground">Uptime:</span>
+                  <div className="mt-1">
+                    <Progress value={service.uptime} className="h-2" />
+                    <span className="text-xs text-muted-foreground mt-1 block">
+                      {service.uptime}%
+                    </span>
+                  </div>
                 </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          <div className="mb-8">
-            <h2 className="text-2xl font-semibold mb-4">Service Status</h2>
-            <div className="space-y-4">
-              {services.map((service) => (
-                <Card key={service.name}>
-                  <CardContent className="pt-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="flex items-center gap-3">
-                        <service.icon className={`h-5 w-5 ${getStatusColor(service.status)}`} />
-                        <h3 className="font-medium">{service.name}</h3>
-                      </div>
-                      {getStatusBadge(service.status)}
-                    </div>
-                    
-                    <div className="grid grid-cols-2 gap-4 text-sm">
-                      <div>
-                        <span className="text-muted-foreground">Uptime:</span>
-                        <div className="mt-1">
-                          <Progress value={service.uptime} className="h-2" />
-                          <span className="text-xs text-muted-foreground mt-1 block">
-                            {service.uptime}%
-                          </span>
-                        </div>
-                      </div>
-                      <div>
-                        <span className="text-muted-foreground">Avg Response Time:</span>
-                        <p className="font-medium mt-1">{service.responseTime}</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <h2 className="text-2xl font-semibold mb-4">Recent Incidents</h2>
-            <div className="space-y-4">
-              {incidents.map((incident, index) => (
-                <Card key={index}>
-                  <CardContent className="pt-6">
-                    <div className="flex items-start justify-between mb-2">
-                      <h3 className="font-medium">{incident.title}</h3>
-                      <div className="flex items-center gap-2">
-                        <Badge 
-                          variant={incident.status === "resolved" ? "secondary" : "outline"}
-                          className={incident.status === "resolved" ? "bg-api-success/10 text-api-success" : ""}
-                        >
-                          {incident.status === "resolved" ? "Resolved" : "Investigating"}
-                        </Badge>
-                        <span className="text-sm text-muted-foreground">{incident.date}</span>
-                      </div>
-                    </div>
-                    <p className="text-muted-foreground">{incident.description}</p>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </div>
+                <div>
+                  <span className="text-muted-foreground">Avg Response Time:</span>
+                  <p className="font-medium mt-1">{service.responseTime}</p>
+                </div>
+              </div>
+            </StandardCard>
+          ))}
         </div>
-      </Section>
-    </PageLayout>
+      </div>
+
+      <div>
+        <h2 className="text-2xl font-semibold mb-4">Recent Incidents</h2>
+        <div className="space-y-4">
+          {incidents.map((incident, index) => (
+            <StandardCard
+              key={index}
+              title={incident.title}
+              description={incident.date}
+              badge={{
+                text: incident.status === "resolved" ? "Resolved" : "Investigating",
+                variant: incident.status === "resolved" ? "secondary" : "outline",
+              }}
+            >
+              <p className="text-muted-foreground">{incident.description}</p>
+            </StandardCard>
+          ))}
+        </div>
+      </div>
+    </StandardPage>
   );
 };
 

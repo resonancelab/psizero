@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, Clock, Tag, Search } from 'lucide-react';
-import PageLayout from '@/components/layout/PageLayout';
-import Section from '@/components/layout/Section';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ListPage } from '@/components/layout/StandardPage';
+import { StandardCard } from '@/components/ui/StandardCard';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -28,30 +27,17 @@ export default function Blog() {
 
   if (loading) {
     return (
-      <PageLayout>
-        <Section className="py-16">
-          <LoadingSkeleton />
-        </Section>
-      </PageLayout>
+      <ListPage title="Latest Updates & Announcements" description="Stay informed about the latest developments in quantum computing, platform updates, and industry insights.">
+        <LoadingSkeleton />
+      </ListPage>
     );
   }
 
   return (
-    <PageLayout>
-      {/* Hero Section */}
-      <Section background="gradient" padding="lg">
-        <div className="text-center">
-          <h1 className="text-4xl md:text-6xl font-bold text-white mb-6">
-            Latest Updates & Announcements
-          </h1>
-          <p className="text-xl text-white/80 mb-8 max-w-3xl mx-auto">
-            Stay informed about the latest developments in quantum computing, platform updates, and industry insights.
-          </p>
-        </div>
-      </Section>
-
-      {/* Filters Section */}
-      <Section padding="md">
+    <ListPage
+      title="Latest Updates & Announcements"
+      description="Stay informed about the latest developments in quantum computing, platform updates, and industry insights."
+      filters={
         <div className="flex flex-col md:flex-row gap-4 mb-8">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
@@ -82,15 +68,20 @@ export default function Blog() {
             ))}
           </div>
         </div>
-      </Section>
-
-      {/* Featured Posts */}
+      }
+    >
       {featuredPosts.length > 0 && (
-        <Section padding="md">
+        <>
           <h2 className="text-3xl font-bold mb-8">Featured Posts</h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
             {featuredPosts.map((post) => (
-              <Card key={post.id} className="group hover:shadow-lg transition-all duration-300 border-api-primary/20">
+              <StandardCard
+                key={post.id}
+                title={post.title}
+                description={post.excerpt}
+                badge={{ text: 'Featured', variant: 'default' }}
+                className="group hover:shadow-lg transition-all duration-300 border-api-primary/20"
+              >
                 <div className="relative overflow-hidden">
                   {post.cover_image_url && (
                     <div className="aspect-video bg-gradient-to-br from-api-primary/10 to-api-secondary/10 flex items-center justify-center">
@@ -101,141 +92,112 @@ export default function Blog() {
                       />
                     </div>
                   )}
-                  <Badge className="absolute top-3 left-3 bg-api-primary text-white">
-                    Featured
-                  </Badge>
                 </div>
-                <CardHeader>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-                    <Calendar className="h-4 w-4" />
-                    {new Date(post.published_at).toLocaleDateString()}
-                    {post.category_name && (
-                      <>
-                        <span>•</span>
-                        <Badge variant="secondary" className={post.category_color}>
-                          {post.category_name}
-                        </Badge>
-                      </>
-                    )}
+                <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+                  <Calendar className="h-4 w-4" />
+                  {new Date(post.published_at).toLocaleDateString()}
+                  {post.category_name && (
+                    <>
+                      <span>•</span>
+                      <Badge variant="secondary" className={post.category_color}>
+                        {post.category_name}
+                      </Badge>
+                    </>
+                  )}
+                </div>
+                {post.tags && post.tags.length > 0 && (
+                  <div className="flex flex-wrap gap-1 mb-4">
+                    {post.tags.slice(0, 3).map((tag, index) => (
+                      <Badge key={index} variant="outline" className="text-xs">
+                        <Tag className="h-3 w-3 mr-1" />
+                        {tag}
+                      </Badge>
+                    ))}
                   </div>
-                  <CardTitle className="group-hover:text-api-primary transition-colors">
-                    <Link to={`/blog/${post.slug}`}>
-                      {post.title}
-                    </Link>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {post.excerpt && (
-                    <p className="text-muted-foreground mb-4 line-clamp-3">
-                      {post.excerpt}
-                    </p>
-                  )}
-                  {post.tags && post.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1 mb-4">
-                      {post.tags.slice(0, 3).map((tag, index) => (
-                        <Badge key={index} variant="outline" className="text-xs">
-                          <Tag className="h-3 w-3 mr-1" />
-                          {tag}
-                        </Badge>
-                      ))}
-                    </div>
-                  )}
-                  <Link to={`/blog/${post.slug}`}>
-                    <Button variant="outline" size="sm" className="group-hover:bg-api-primary group-hover:text-white transition-colors">
-                      Read More
-                    </Button>
-                  </Link>
-                </CardContent>
-              </Card>
+                )}
+                <Link to={`/blog/${post.slug}`}>
+                  <Button variant="outline" size="sm" className="group-hover:bg-api-primary group-hover:text-white transition-colors">
+                    Read More
+                  </Button>
+                </Link>
+              </StandardCard>
             ))}
           </div>
-        </Section>
+        </>
       )}
 
-      {/* Regular Posts */}
-      <Section padding="lg">
-        <h2 className="text-3xl font-bold mb-8">
-          {featuredPosts.length > 0 ? 'Recent Posts' : 'All Posts'}
-        </h2>
-        {regularPosts.length === 0 ? (
-          <div className="text-center py-12">
-            <p className="text-muted-foreground text-lg">
-              {searchTerm || selectedCategory ? 'No posts match your filters.' : 'No blog posts available yet.'}
-            </p>
-            {(searchTerm || selectedCategory) && (
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setSearchTerm('');
-                  setSelectedCategory('');
-                }}
-                className="mt-4"
-              >
-                Clear Filters
-              </Button>
-            )}
-          </div>
-        ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {regularPosts.map((post) => (
-              <Card key={post.id} className="group hover:shadow-lg transition-all duration-300">
-                <div className="relative overflow-hidden">
-                  {post.cover_image_url && (
-                    <div className="aspect-video bg-gradient-to-br from-muted/50 to-muted flex items-center justify-center">
-                      <img 
-                        src={post.cover_image_url} 
-                        alt={post.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                    </div>
-                  )}
-                </div>
-                <CardHeader>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-                    <Calendar className="h-4 w-4" />
-                    {new Date(post.published_at).toLocaleDateString()}
-                    {post.category_name && (
-                      <>
-                        <span>•</span>
-                        <Badge variant="secondary" className={post.category_color}>
-                          {post.category_name}
-                        </Badge>
-                      </>
-                    )}
+      <h2 className="text-3xl font-bold mb-8">
+        {featuredPosts.length > 0 ? 'Recent Posts' : 'All Posts'}
+      </h2>
+      {regularPosts.length === 0 ? (
+        <div className="text-center py-12">
+          <p className="text-muted-foreground text-lg">
+            {searchTerm || selectedCategory ? 'No posts match your filters.' : 'No blog posts available yet.'}
+          </p>
+          {(searchTerm || selectedCategory) && (
+            <Button
+              variant="outline"
+              onClick={() => {
+                setSearchTerm('');
+                setSelectedCategory('');
+              }}
+              className="mt-4"
+            >
+              Clear Filters
+            </Button>
+          )}
+        </div>
+      ) : (
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {regularPosts.map((post) => (
+            <StandardCard
+              key={post.id}
+              title={post.title}
+              description={post.excerpt}
+              className="group hover:shadow-lg transition-all duration-300"
+            >
+              <div className="relative overflow-hidden">
+                {post.cover_image_url && (
+                  <div className="aspect-video bg-gradient-to-br from-muted/50 to-muted flex items-center justify-center">
+                    <img 
+                      src={post.cover_image_url} 
+                      alt={post.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
                   </div>
-                  <CardTitle className="group-hover:text-api-primary transition-colors">
-                    <Link to={`/blog/${post.slug}`}>
-                      {post.title}
-                    </Link>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {post.excerpt && (
-                    <p className="text-muted-foreground mb-4 line-clamp-3">
-                      {post.excerpt}
-                    </p>
-                  )}
-                  {post.tags && post.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1 mb-4">
-                      {post.tags.slice(0, 3).map((tag, index) => (
-                        <Badge key={index} variant="outline" className="text-xs">
-                          <Tag className="h-3 w-3 mr-1" />
-                          {tag}
-                        </Badge>
-                      ))}
-                    </div>
-                  )}
-                  <Link to={`/blog/${post.slug}`}>
-                    <Button variant="outline" size="sm" className="group-hover:bg-api-primary group-hover:text-white transition-colors">
-                      Read More
-                    </Button>
-                  </Link>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        )}
-      </Section>
-    </PageLayout>
+                )}
+              </div>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+                <Calendar className="h-4 w-4" />
+                {new Date(post.published_at).toLocaleDateString()}
+                {post.category_name && (
+                  <>
+                    <span>•</span>
+                    <Badge variant="secondary" className={post.category_color}>
+                      {post.category_name}
+                    </Badge>
+                  </>
+                )}
+              </div>
+              {post.tags && post.tags.length > 0 && (
+                <div className="flex flex-wrap gap-1 mb-4">
+                  {post.tags.slice(0, 3).map((tag, index) => (
+                    <Badge key={index} variant="outline" className="text-xs">
+                      <Tag className="h-3 w-3 mr-1" />
+                      {tag}
+                    </Badge>
+                  ))}
+                </div>
+              )}
+              <Link to={`/blog/${post.slug}`}>
+                <Button variant="outline" size="sm" className="group-hover:bg-api-primary group-hover:text-white transition-colors">
+                  Read More
+                </Button>
+              </Link>
+            </StandardCard>
+          ))}
+        </div>
+      )}
+    </ListPage>
   );
 }

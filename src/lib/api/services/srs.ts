@@ -19,10 +19,10 @@ export class SRSApiService {
   async solve3SAT(
     variables: number,
     clauses: Array<Array<{ var: number; neg: boolean }>>,
-    config?: SRSRequest['config']
+    config?: SRSRequest['Config']
   ): Promise<ApiResponse<SRSolution>> {
     const request: SRSRequest = {
-      problem: '3sat',
+      Problem: '3sat',
       Spec: { variables, clauses },
       Config: config
     };

@@ -1,4 +1,4 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { StandardCard } from "@/components/ui/StandardCard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -7,14 +7,11 @@ export function ThemePreview() {
   const { actualTheme } = useTheme();
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Theme Preview</CardTitle>
-        <CardDescription>
-          Preview how the interface looks with the current theme
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <StandardCard
+      title="Theme Preview"
+      description="Preview how the interface looks with the current theme"
+    >
+      <div className="space-y-4">
         <div className="p-4 rounded-lg border bg-card">
           <h3 className="font-semibold text-card-foreground mb-2">Sample Card</h3>
           <p className="text-muted-foreground text-sm mb-3">
@@ -43,7 +40,7 @@ export function ThemePreview() {
           <div className="w-4 h-4 rounded bg-accent ml-4"></div>
           <span>Accent Color</span>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </StandardCard>
   );
 }

@@ -1,0 +1,139 @@
+{
+  "name": "resonnet",
+  "version": "1.0.0",
+  "description": "ResonNet - Unified CLI for quantum-inspired distributed computing network deployments",
+  "main": "index.js",
+  "type": "module",
+  "bin": {
+    "resonnet": "./index.js"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --inspect index.js",
+    "test": "node --test test/*.test.js",
+    "build": "npm run build:wasm && npm run build:pkg",
+    "build:wasm": "asc assembly/index.ts --target release -o build/prn-network.wasm --bindings esm -b build/prn-network.js --sourceMap --exportRuntime",
+    "build:wasm:debug": "asc assembly/index.ts --target debug -o build/prn-network.wasm",
+    "build:pkg": "pkg . --out-path dist/",
+    "build:nexe": "nexe index.js --output dist/resonnet",
+    "build:ncc": "ncc build index.js -o dist/",
+    "package": "npm run build && npm run package:all",
+    "package:all": "npm run package:linux && npm run package:macos && npm run package:windows",
+    "package:linux": "pkg . --targets node18-linux-x64 --out-path dist/linux/",
+    "package:macos": "pkg . --targets node18-macos-x64,node18-macos-arm64 --out-path dist/macos/",
+    "package:windows": "pkg . --targets node18-win-x64 --out-path dist/windows/",
+    "install:global": "npm install -g .",
+    "uninstall:global": "npm uninstall -g resonnet",
+    "docs": "node scripts/generate-docs.js",
+    "lint": "eslint *.js lib/**/*.js",
+    "format": "prettier --write *.js lib/**/*.js",
+    "clean": "rm -rf dist/ node_modules/.cache/ deployments/*/logs/",
+    "prepublishOnly": "npm run test && npm run lint"
+  },
+  "keywords": [
+    "resonnet",
+    "prn",
+    "prime-resonance-network",
+    "quantum",
+    "distributed-computing",
+    "blockchain",
+    "cli",
+    "command-line",
+    "quantum-computing",
+    "holographic-memory",
+    "entanglement",
+    "deployment",
+    "orchestration",
+    "network-management"
+  ],
+  "author": "ResonNet Development Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/resonnet/resonnet.git"
+  },
+  "bugs": {
+    "url": "https://github.com/resonnet/resonnet/issues"
+  },
+  "homepage": "https://github.com/resonnet/resonnet#readme",
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
+  "dependencies": {
+    "commander": "^11.1.0",
+    "inquirer": "^9.2.12",
+    "ora": "^7.0.1",
+    "chalk": "^5.3.0",
+    "ws": "^8.14.2",
+    "node-fetch": "^3.3.2",
+    "yaml": "^2.3.4",
+    "fs-extra": "^11.2.0",
+    "chokidar": "^3.5.3",
+    "dockerode": "^4.0.2",
+    "cli-table3": "^0.6.3",
+    "archiver": "^5.3.1",
+    "tar": "^6.1.15"
+  },
+  "devDependencies": {
+    "@as-pect/cli": "^8.1.0",
+    "@vercel/ncc": "^0.38.1",
+    "assemblyscript": "^0.27.37",
+    "eslint": "^8.55.0",
+    "nexe": "^4.0.0-rc.2",
+    "pkg": "^5.8.1",
+    "prettier": "^3.1.0"
+  },
+  "dependencies": {
+    "@assemblyscript/loader": "^0.27.37",
+    "commander": "^11.1.0",
+    "inquirer": "^9.2.12",
+    "ora": "^7.0.1",
+    "chalk": "^5.3.0",
+    "ws": "^8.14.2",
+    "node-fetch": "^3.3.2",
+    "yaml": "^2.3.4",
+    "fs-extra": "^11.2.0",
+    "chokidar": "^3.5.3",
+    "dockerode": "^4.0.2",
+    "cli-table3": "^0.6.3",
+    "archiver": "^5.3.1",
+    "tar": "^6.1.15"
+  },
+  "pkg": {
+    "scripts": [
+      "index.js",
+      "lib/**/*.js"
+    ],
+    "assets": [
+      "templates/**/*",
+      "README.md",
+      "USAGE.md"
+    ],
+    "targets": [
+      "node18-linux-x64",
+      "node18-macos-x64",
+      "node18-macos-arm64",
+      "node18-win-x64"
+    ],
+    "outputPath": "dist"
+  },
+  "files": [
+    "index.js",
+    "lib/",
+    "templates/",
+    "README.md",
+    "USAGE.md",
+    "LICENSE"
+  ],
+  "preferGlobal": true,
+  "os": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "cpu": [
+    "x64",
+    "arm64"
+  ]
+}

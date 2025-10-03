@@ -4,10 +4,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
+import {
   Brain, Atom, Sparkles, Globe, Eye, Hexagon, Gauge,
   ArrowRight, BookOpen, Code, Lightbulb, Target, CheckCircle,
-  Clock, Users, Zap
+  Clock, Users, Zap, Network, Cpu
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import CodeBlock from "@/components/ui/code-block";
@@ -117,6 +117,36 @@ const Tutorials = () => {
         "Field Calculations",
         "Observer Effects",
         "Cosmological Applications"
+      ]
+    },
+    {
+      id: "sai",
+      name: "Symbolic AI",
+      icon: Cpu,
+      color: "teal",
+      difficulty: "Intermediate",
+      duration: "25 mins",
+      description: "Build and train custom symbolic AI models with enterprise-grade infrastructure",
+      tutorials: [
+        "Engine Creation & Setup",
+        "Training Data Management",
+        "Text Processing & Symbols",
+        "Multi-tenant Architecture"
+      ]
+    },
+    {
+      id: "rnet",
+      name: "Resonance Network",
+      icon: Network,
+      color: "violet",
+      difficulty: "Advanced",
+      duration: "35 mins",
+      description: "Create real-time collaborative prime-basis resonance spaces",
+      tutorials: [
+        "Space Creation & Management",
+        "Real-time Synchronization",
+        "Multi-client Collaboration",
+        "Delta Compression & Telemetry"
       ]
     }
   ];
@@ -235,9 +265,11 @@ const Tutorials = () => {
                         </ul>
                       </div>
                       
-                      <Button className="w-full" size="sm">
-                        Start Tutorial
-                        <ArrowRight className="ml-2 h-4 w-4" />
+                      <Button className="w-full" size="sm" asChild>
+                        <Link to={`/apis/${category.id}`}>
+                          Start Tutorial
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
                       </Button>
                     </div>
                   </CardContent>

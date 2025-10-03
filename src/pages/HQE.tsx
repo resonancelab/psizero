@@ -47,9 +47,10 @@ const HQE = () => {
           </div>
 
           <Tabs defaultValue="overview" className="w-full">
-            <TabsList className="grid w-full grid-cols-5">
+            <TabsList className="grid w-full grid-cols-6">
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="workflow">Workflow</TabsTrigger>
+              <TabsTrigger value="interactive-demo">Interactive Demo</TabsTrigger>
               <TabsTrigger value="endpoints">Endpoints</TabsTrigger>
               <TabsTrigger value="examples">Examples</TabsTrigger>
               <TabsTrigger value="applications">Applications</TabsTrigger>
@@ -119,7 +120,7 @@ const HQE = () => {
                     Complete process for simulating quantum holographic systems with prime eigenstate dynamics
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="flex justify-center">
                   <MermaidDiagram
                     chart={`
                       graph TD
@@ -180,7 +181,7 @@ const HQE = () => {
                     <CardTitle>Quantum State Evolution</CardTitle>
                     <CardDescription>How quantum states evolve through prime eigenstate dynamics</CardDescription>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="flex justify-center">
                     <MermaidDiagram
                       chart={`
                         sequenceDiagram
@@ -221,16 +222,16 @@ const HQE = () => {
                     <CardTitle>Resonance Targeting</CardTitle>
                     <CardDescription>Optimization process for achieving target resonance values</CardDescription>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="flex justify-center">
                     <MermaidDiagram
                       chart={`
                         flowchart TB
-                          TARGET[Resonance Target<br/>r_stable] --> CURRENT[Current State<br/>|ψ(t)⟩]
+                          TARGET[Resonance Target<br/>r_stable] --> CURRENT[Current State<br/>ψ(t)]
                           
-                          CURRENT --> HAMILTONIAN[Hamiltonian<br/>Expectation ⟨H⟩]
+                          CURRENT --> HAMILTONIAN[Hamiltonian<br/>Expectation H]
                           HAMILTONIAN --> DELTA[Compute Δr]
                           
-                          DELTA --> FEEDBACK{|Δr| < ε}
+                          DELTA --> FEEDBACK{abs(Δr) < ε}
                           
                           FEEDBACK --> |No| ADJUST[Adjust Evolution<br/>Parameters]
                           FEEDBACK --> |Yes| CONVERGED[Target Achieved<br/>System Stable]
@@ -261,6 +262,24 @@ const HQE = () => {
                   </CardContent>
                 </Card>
               </div>
+            </TabsContent>
+
+            <TabsContent value="interactive-demo" className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Target className="h-5 w-5 text-purple-500" />
+                    Interactive HQE Demonstration
+                  </CardTitle>
+                  <CardDescription>
+                    Experience 3D quantum holographic state evolution in real-time. Watch prime eigenstate amplitude animations,
+                    resonance target tracking, and holographic quantum coherence dynamics unfold before your eyes.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <HQEVisualization />
+                </CardContent>
+              </Card>
             </TabsContent>
 
             <TabsContent value="endpoints" className="space-y-6">
@@ -457,25 +476,6 @@ const HQE = () => {
               </Button>
             </div>
           </div>
-        </div>
-
-        {/* Interactive Visualization */}
-        <div className="mb-12">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Target className="h-5 w-5 text-purple-500" />
-                Interactive HQE Demonstration
-              </CardTitle>
-              <p className="text-sm text-muted-foreground">
-                Experience 3D quantum holographic state evolution in real-time. Watch prime eigenstate amplitude animations,
-                resonance target tracking, and holographic quantum coherence dynamics unfold before your eyes.
-              </p>
-            </CardHeader>
-            <CardContent>
-              <HQEVisualization />
-            </CardContent>
-          </Card>
         </div>
       </Section>
     </PageLayout>

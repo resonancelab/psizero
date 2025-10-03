@@ -67,13 +67,15 @@ const SAI = () => {
                 and comprehensive multi-tenant architecture. Transform text into symbolic representations with advanced pattern recognition.
               </p>
               <div className="flex gap-4">
-                <Button size="lg" variant="secondary" className="bg-white text-foreground hover:bg-gray-100">
+                <Button size="lg" variant="secondary" className="bg-white text-foreground hover:bg-gray-100" onClick={() => handleTabChange('overview')}>
                   Try Interactive Demo
                   <ArrowRight className="h-5 w-5 ml-2" />
                 </Button>
-                <Button size="lg" variant="outline" className="border-white/30 text-white hover:bg-white/10">
-                  <Code className="h-5 w-5 mr-2" />
-                  API Documentation
+                <Button size="lg" variant="outline" className="border-white/30 text-white hover:bg-white/10" asChild>
+                  <Link to="/docs/sai">
+                    <Code className="h-5 w-5 mr-2" />
+                    API Documentation
+                  </Link>
                 </Button>
               </div>
             </div>
@@ -402,7 +404,7 @@ await sai.engines.process({
                         <CardTitle>Multi-Tenant SAI Architecture</CardTitle>
                         <CardDescription>Enterprise-grade symbolic AI infrastructure</CardDescription>
                       </CardHeader>
-                      <CardContent>
+                      <CardContent className="flex justify-center">
                         <MermaidDiagram
                           chart={`
                             graph TB
@@ -462,7 +464,7 @@ await sai.engines.process({
                         <CardTitle>Symbolic AI Training Workflow</CardTitle>
                         <CardDescription>End-to-end training process with real-time monitoring</CardDescription>
                       </CardHeader>
-                      <CardContent>
+                      <CardContent className="flex justify-center">
                         <MermaidDiagram
                           chart={`
                             graph TB
@@ -615,7 +617,7 @@ await sai.engines.process({
                       Try Engine Management
                     </Button>
                     <Button variant="outline" asChild>
-                      <Link to="/playground">
+                      <Link to="/playground?api=sai">
                         Try in Playground
                         <ArrowRight className="h-4 w-4 ml-2" />
                       </Link>

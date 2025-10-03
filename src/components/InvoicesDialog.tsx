@@ -1,4 +1,4 @@
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { SimpleDialog } from "@/components/ui/BaseDialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -22,8 +22,7 @@ const InvoicesDialog = ({ open, onOpenChange, invoices }: InvoicesDialogProps) =
     }
   };
 
-  const formatAmount = (amountCents: number, currency: string) => {
-    const amount = amountCents / 100;
+  const formatAmount = (amount: number, currency: string) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: currency || 'USD',
@@ -39,7 +38,6 @@ const InvoicesDialog = ({ open, onOpenChange, invoices }: InvoicesDialogProps) =
   };
 
   const downloadInvoice = (invoiceNumber: string) => {
-    // In a real app, this would download the actual PDF
     const link = document.createElement('a');
     link.href = '#';
     link.download = `invoice-${invoiceNumber}.pdf`;
@@ -47,74 +45,66 @@ const InvoicesDialog = ({ open, onOpenChange, invoices }: InvoicesDialogProps) =
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Receipt className="h-5 w-5 text-api-secondary" />
-            All Invoices
-          </DialogTitle>
-          <DialogDescription>
-            View and download all your invoices and payment history.
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="space-y-4">
-          {invoices.length === 0 ? (
-            <div className="text-center py-8">
-              <Receipt className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <p className="text-muted-foreground">No invoices found</p>
-            </div>
-          ) : (
-            <div className="border rounded-lg overflow-hidden">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Invoice</TableHead>
-                    <TableHead>Plan</TableHead>
-                    <TableHead>Amount</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Actions</TableHead>
+    <SimpleDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="All Invoices"
+      description="View and download all your invoices and payment history."
+      size="lg"
+    >
+      <div className="space-y-4">
+        {invoices.length === 0 ? (
+          <div className="text-center py-8">
+            <Receipt className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+            <p className="text-muted-foreground">No invoices found</p>
+          </div>
+        ) : (
+          <div className="border rounded-lg overflow-hidden">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Invoice</TableHead>
+                  <TableHead>Amount</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {invoices.map((invoice) => (
+                  <TableRow key={invoice.id}>
+                    <TableCell className="font-mono text-sm">
+                      {invoice.invoice_number}
+                    </TableCell>
+                    <TableCell className="font-medium">
+                      {formatAmount(invoice.amount_due, invoice.currency)}
+                    </TableCell>
+                    <TableCell>
+                      <Badge className={getStatusColor(invoice.status)}>
+                        {invoice.status.charAt(0).toUpperCase() + invoice.status.slice(1)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {formatDate(invoice.created_at)}
+                    </TableCell>
+                    <TableCell>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => downloadInvoice(invoice.invoice_number)}
+                        disabled={invoice.status !== 'paid'}
+                      >
+                        <Download className="h-4 w-4" />
+                      </Button>
+                    </TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {invoices.map((invoice) => (
-                    <TableRow key={invoice.id}>
-                      <TableCell className="font-mono text-sm">
-                        {invoice.invoice_number}
-                      </TableCell>
-                      <TableCell>{invoice.plan_name}</TableCell>
-                      <TableCell className="font-medium">
-                        {formatAmount(invoice.amount_cents, invoice.currency)}
-                      </TableCell>
-                      <TableCell>
-                        <Badge className={getStatusColor(invoice.status)}>
-                          {invoice.status.charAt(0).toUpperCase() + invoice.status.slice(1)}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {formatDate(invoice.created_at)}
-                      </TableCell>
-                      <TableCell>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => downloadInvoice(invoice.invoice_number)}
-                          disabled={invoice.status !== 'paid'}
-                        >
-                          <Download className="h-4 w-4" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-        </div>
-      </DialogContent>
-    </Dialog>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </div>
+    </SimpleDialog>
   );
 };
 

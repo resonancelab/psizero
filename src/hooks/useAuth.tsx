@@ -246,23 +246,32 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   useEffect(() => {
     // Check for existing session on app load
     const initializeAuth = async () => {
+      console.log('🚀 [useAuth] initializeAuth called, initializing:', initializing);
+      
       // Prevent multiple simultaneous initializations
-      if (initializing) return;
+      if (initializing) {
+        console.log('⚠️ [useAuth] Already initializing, skipping...');
+        return;
+      }
       
       setInitializing(true);
       setLoading(true);
       
       try {
+        console.log('🔐 [useAuth] Starting session validation...');
         await validateSession();
+        console.log('✅ [useAuth] Session validation completed');
       } catch (error) {
-        console.error('Failed to initialize auth:', error);
+        console.error('❌ [useAuth] Failed to initialize auth:', error);
         clearTokens();
       } finally {
         setLoading(false);
         setInitializing(false);
+        console.log('🏁 [useAuth] Auth initialization finished');
       }
     };
 
+    console.log('📍 [useAuth] useEffect triggered');
     initializeAuth();
   }, []);
 

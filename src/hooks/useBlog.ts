@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import psiZeroApi from '@/lib/api/index';
 import type { ApiResponse } from '@/lib/api/types';
@@ -45,7 +45,7 @@ interface BlogPostsResponse {
   total_pages: number;
 }
 
-interface AdminBlogPost {
+export interface AdminBlogPost {
   id: string;
   title: string;
   content: string;
@@ -73,7 +73,7 @@ export function useBlog() {
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
 
-  const fetchPosts = async () => {
+  const fetchPosts = useCallback(async () => {
     try {
       setLoading(true);
       const response = await psiZeroApi.client.get<BlogPostsResponse>('/v1/content/blog');
@@ -93,9 +93,9 @@ export function useBlog() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast]);
 
-  const fetchCategories = async () => {
+  const fetchCategories = useCallback(async () => {
     try {
       const response = await psiZeroApi.client.get<BlogCategory[]>('/v1/content/blog/categories');
       
@@ -107,9 +107,9 @@ export function useBlog() {
       console.error('Error fetching blog categories:', err);
       setError(errorMessage);
     }
-  };
+  }, []);
 
-  const getPostBySlug = async (slug: string): Promise<BlogPost | null> => {
+  const getPostBySlug = useCallback(async (slug: string): Promise<BlogPost | null> => {
     try {
       const response = await psiZeroApi.client.get<BlogPost>(`/v1/content/blog/${slug}`);
       
@@ -123,27 +123,27 @@ export function useBlog() {
       });
       return null;
     }
-  };
+  }, [toast]);
 
   useEffect(() => {
     fetchPosts();
     fetchCategories();
-  }, []);
+  }, [fetchPosts, fetchCategories]);
 
   return {
     posts,
     categories,
     loading,
     error,
-    refetch: () => {
+    refetch: useCallback(() => {
       fetchPosts();
       fetchCategories();
-    },
+    }, [fetchPosts, fetchCategories]),
     getPostBySlug,
   };
 }
 
-interface CreateBlogPostRequest {
+export interface CreateBlogPostRequest {
   title: string;
   content: string;
   summary?: string;
@@ -175,12 +175,13 @@ interface CreateCategoryRequest {
 }
 
 export function useAdminBlog() {
+  console.log('[useAdminBlog] Hook called');
   const [posts, setPosts] = useState<AdminBlogPost[]>([]);
   const [categories, setCategories] = useState<BlogCategory[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
-  const fetchAllPosts = async () => {
+  const fetchAllPosts = useCallback(async () => {
     try {
       setLoading(true);
       const response = await psiZeroApi.client.get<{
@@ -203,9 +204,9 @@ export function useAdminBlog() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast]);
 
-  const fetchAllCategories = async () => {
+  const fetchAllCategories = useCallback(async () => {
     try {
       const response = await psiZeroApi.client.get<BlogCategory[]>('/v1/content/blog/categories');
       
@@ -220,9 +221,9 @@ export function useAdminBlog() {
         variant: "destructive",
       });
     }
-  };
+  }, [toast]);
 
-  const createPost = async (postData: CreateBlogPostRequest): Promise<AdminBlogPost> => {
+  const createPost = useCallback(async (postData: CreateBlogPostRequest): Promise<AdminBlogPost> => {
     try {
       const response = await psiZeroApi.client.post<AdminBlogPost>('/v1/admin/content/blog-posts', postData);
       
@@ -242,9 +243,9 @@ export function useAdminBlog() {
       });
       throw err;
     }
-  };
+  }, [toast, fetchAllPosts]);
 
-  const updatePost = async (id: string, postData: UpdateBlogPostRequest): Promise<AdminBlogPost> => {
+  const updatePost = useCallback(async (id: string, postData: UpdateBlogPostRequest): Promise<AdminBlogPost> => {
     try {
       const response = await psiZeroApi.client.put<AdminBlogPost>(`/v1/admin/content/blog-posts/${id}`, postData);
       
@@ -264,9 +265,9 @@ export function useAdminBlog() {
       });
       throw err;
     }
-  };
+  }, [toast, fetchAllPosts]);
 
-  const deletePost = async (id: string): Promise<void> => {
+  const deletePost = useCallback(async (id: string): Promise<void> => {
     try {
       await psiZeroApi.client.delete(`/v1/admin/content/blog-posts/${id}`);
       
@@ -285,9 +286,9 @@ export function useAdminBlog() {
       });
       throw err;
     }
-  };
+  }, [toast, fetchAllPosts]);
 
-  const publishPost = async (id: string): Promise<AdminBlogPost> => {
+  const publishPost = useCallback(async (id: string): Promise<AdminBlogPost> => {
     try {
       const response = await psiZeroApi.client.post<AdminBlogPost>(`/v1/admin/content/blog-posts/${id}/publish`);
       
@@ -307,9 +308,9 @@ export function useAdminBlog() {
       });
       throw err;
     }
-  };
+  }, [toast, fetchAllPosts]);
 
-  const createCategory = async (categoryData: CreateCategoryRequest): Promise<BlogCategory> => {
+  const createCategory = useCallback(async (categoryData: CreateCategoryRequest): Promise<BlogCategory> => {
     try {
       // Note: This endpoint may need to be implemented in the Go backend
       const response = await psiZeroApi.client.post<BlogCategory>('/v1/admin/content/categories', categoryData);
@@ -330,12 +331,13 @@ export function useAdminBlog() {
       });
       throw err;
     }
-  };
+  }, [toast, fetchAllCategories]);
 
   useEffect(() => {
+    console.log('[useAdminBlog] useEffect triggered, calling fetchAllPosts and fetchAllCategories');
     fetchAllPosts();
     fetchAllCategories();
-  }, []);
+  }, [fetchAllPosts, fetchAllCategories]);
 
   return {
     posts,
@@ -346,9 +348,9 @@ export function useAdminBlog() {
     deletePost,
     publishPost,
     createCategory,
-    refetch: () => {
+    refetch: useCallback(() => {
       fetchAllPosts();
       fetchAllCategories();
-    },
+    }, [fetchAllPosts, fetchAllCategories]),
   };
 }

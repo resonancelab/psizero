@@ -11,6 +11,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import PageLayout from '@/components/layout/PageLayout';
 import PasswordChangeDialog from '@/components/PasswordChangeDialog';
+import psiZeroApi from '@/lib/api';
 import { 
   User, 
   Bell, 
@@ -138,17 +139,10 @@ const UserSettings = () => {
 
   const handleProfileSave = async () => {
     try {
-      const response = await fetch('/api/user/profile', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        credentials: 'include',
-        body: JSON.stringify(profile)
-      });
+      const response = await psiZeroApi.client.put('/user/profile', profile);
 
-      if (!response.ok) {
-        throw new Error('Failed to update profile');
+      if (response.error) {
+        throw new Error(response.error);
       }
 
       toast({
@@ -166,17 +160,10 @@ const UserSettings = () => {
 
   const handleServicePrefsSave = async () => {
     try {
-      const response = await fetch('/api/user/service-preferences', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        credentials: 'include',
-        body: JSON.stringify(servicePrefs)
-      });
+      const response = await psiZeroApi.client.put('/user/service-preferences', servicePrefs);
 
-      if (!response.ok) {
-        throw new Error('Failed to update service preferences');
+      if (response.error) {
+        throw new Error(response.error);
       }
 
       toast({
@@ -187,6 +174,119 @@ const UserSettings = () => {
       toast({
         title: "Error",
         description: "Failed to save service preferences.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleNotificationsSave = async () => {
+    try {
+      const response = await psiZeroApi.client.put('/user/notifications', notifications);
+
+      if (response.error) {
+        throw new Error(response.error);
+      }
+
+      toast({
+        title: "Notification Preferences Updated",
+        description: "Your notification preferences have been saved.",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to save notification preferences.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleInterfaceSave = async () => {
+    try {
+      const response = await psiZeroApi.client.put('/user/interface-preferences', uiPreferences);
+
+      if (response.error) {
+        throw new Error(response.error);
+      }
+
+      toast({
+        title: "Interface Preferences Updated",
+        description: "Your interface preferences have been saved.",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to save interface preferences.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleEnable2FA = async () => {
+    try {
+      const response = await psiZeroApi.client.post('/user/security/enable-2fa');
+
+      if (response.error) {
+        throw new Error(response.error);
+      }
+
+      toast({
+        title: "2FA Setup",
+        description: "Two-factor authentication setup has been initiated.",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to setup 2FA. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleViewSessions = async () => {
+    try {
+      const response = await psiZeroApi.client.get('/user/security/sessions');
+
+      if (response.error) {
+        throw new Error(response.error);
+      }
+
+      // For now just show success - could implement modal with sessions list
+      toast({
+        title: "Active Sessions",
+        description: "Session management feature will be available soon.",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to load sessions.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (!confirm('Are you absolutely sure you want to delete your account? This action cannot be undone.')) {
+      return;
+    }
+
+    try {
+      const response = await psiZeroApi.client.delete('/user/account');
+
+      if (response.error) {
+        throw new Error(response.error);
+      }
+
+      toast({
+        title: "Account Deleted",
+        description: "Your account has been permanently deleted.",
+      });
+
+      // Sign out after account deletion
+      signOut();
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to delete account. Please contact support.",
         variant: "destructive",
       });
     }
@@ -426,7 +526,7 @@ const UserSettings = () => {
                   </div>
                   
                   <div className="pt-4">
-                    <Button className="bg-gradient-to-r from-green-600 to-blue-600">
+                    <Button onClick={handleNotificationsSave} className="bg-gradient-to-r from-green-600 to-blue-600">
                       Save Preferences
                     </Button>
                   </div>
@@ -477,7 +577,7 @@ const UserSettings = () => {
                   </div>
                   
                   <div className="pt-4">
-                    <Button className="bg-gradient-to-r from-indigo-600 to-purple-600">
+                    <Button onClick={handleInterfaceSave} className="bg-gradient-to-r from-indigo-600 to-purple-600">
                       Save Interface Preferences
                     </Button>
                   </div>
@@ -515,7 +615,7 @@ const UserSettings = () => {
                       <p className="text-sm text-muted-foreground mb-4">
                         Add an extra layer of security to your account.
                       </p>
-                      <Button variant="outline">
+                      <Button variant="outline" onClick={handleEnable2FA}>
                         Enable 2FA
                       </Button>
                     </div>
@@ -527,7 +627,7 @@ const UserSettings = () => {
                       <p className="text-sm text-muted-foreground mb-4">
                         Manage devices that are currently signed in to your account.
                       </p>
-                      <Button variant="outline">
+                      <Button variant="outline" onClick={handleViewSessions}>
                         View Sessions
                       </Button>
                     </div>
@@ -544,14 +644,65 @@ const UserSettings = () => {
                     Manage your subscription and billing details.
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <div className="text-center py-8">
-                    <p className="text-muted-foreground">
-                      Billing management will be available once you upgrade to a paid plan.
+                <CardContent className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-sm">Current Plan</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-2">
+                          <div className="flex justify-between">
+                            <span className="text-sm text-muted-foreground">Plan</span>
+                            <Badge>Free Tier</Badge>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-sm text-muted-foreground">Monthly Usage</span>
+                            <span className="text-sm">0 / 1,000 requests</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-sm text-muted-foreground">Next Billing</span>
+                            <span className="text-sm">N/A</span>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-sm">Usage Statistics</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-2">
+                          <div className="flex justify-between">
+                            <span className="text-sm text-muted-foreground">This Month</span>
+                            <span className="text-sm">0 requests</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-sm text-muted-foreground">Most Used Service</span>
+                            <span className="text-sm">None</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-sm text-muted-foreground">Success Rate</span>
+                            <span className="text-sm">N/A</span>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  <div className="text-center py-4">
+                    <p className="text-muted-foreground mb-4">
+                      Upgrade to unlock higher limits and premium features.
                     </p>
-                    <Button className="mt-4 bg-gradient-to-r from-green-600 to-blue-600">
-                      View Pricing Plans
-                    </Button>
+                    <div className="flex gap-3 justify-center">
+                      <Button asChild className="bg-gradient-to-r from-green-600 to-blue-600">
+                        <a href="/plans">View Pricing Plans</a>
+                      </Button>
+                      <Button variant="outline" asChild>
+                        <a href="/billing">Manage Billing</a>
+                      </Button>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -586,7 +737,7 @@ const UserSettings = () => {
                       Permanently delete your account and all associated data.
                     </p>
                   </div>
-                  <Button variant="destructive">
+                  <Button variant="destructive" onClick={handleDeleteAccount}>
                     Delete Account
                   </Button>
                 </div>

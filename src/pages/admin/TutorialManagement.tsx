@@ -1,7 +1,7 @@
 import { useState } from "react";
+import { ListPage } from "@/components/layout/StandardPage";
+import { StandardCard, StatCard } from "@/components/ui/StandardCard";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { 
   Table,
@@ -37,6 +37,7 @@ import { useAdminTutorials } from "@/hooks/useTutorials";
 import { CreateTutorialDialog } from "@/components/CreateTutorialDialog";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import { Badge } from "@/components/ui/badge";
 
 const TutorialManagement = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -49,14 +50,11 @@ const TutorialManagement = () => {
   if (!isSysadmin) {
     return (
       <div className="max-w-6xl mx-auto px-4 py-8">
-        <Card>
-          <CardContent className="p-6 text-center">
-            <h2 className="text-xl font-semibold mb-2">Access Denied</h2>
-            <p className="text-muted-foreground">
-              You need sysadmin privileges to access tutorial management.
-            </p>
-          </CardContent>
-        </Card>
+        <StandardCard title="Access Denied">
+          <p className="text-muted-foreground">
+            You need sysadmin privileges to access tutorial management.
+          </p>
+        </StandardCard>
       </div>
     );
   }
@@ -117,86 +115,19 @@ const TutorialManagement = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8 space-y-8">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold flex items-center gap-3">
-            <BookOpen className="h-8 w-8 text-primary" />
-            Tutorial Management
-          </h1>
-          <p className="text-muted-foreground mt-2">
-            Manage tutorials, categories, and content for your platform
-          </p>
-        </div>
+    <ListPage
+      title="Tutorial Management"
+      description="Manage tutorials, categories, and content for your platform"
+      actions={
         <CreateTutorialDialog>
           <Button>
             <Plus className="h-4 w-4 mr-2" />
             Create Tutorial
           </Button>
         </CreateTutorialDialog>
-      </div>
-
-      {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Total Tutorials</p>
-                <p className="text-2xl font-bold">{tutorials.length}</p>
-              </div>
-              <BookOpen className="h-8 w-8 text-muted-foreground" />
-            </div>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Published</p>
-                <p className="text-2xl font-bold text-green-600">
-                  {tutorials.filter(t => t.is_published).length}
-                </p>
-              </div>
-              <Eye className="h-8 w-8 text-green-600" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Featured</p>
-                <p className="text-2xl font-bold text-yellow-600">
-                  {tutorials.filter(t => t.is_featured).length}
-                </p>
-              </div>
-              <Star className="h-8 w-8 text-yellow-600" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Total Views</p>
-                <p className="text-2xl font-bold">
-                  {tutorials.reduce((sum, t) => sum + (t.view_count || 0), 0)}
-                </p>
-              </div>
-              <Users className="h-8 w-8 text-blue-600" />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Filters */}
-      <Card>
-        <CardContent className="p-6">
+      }
+      filters={
+        <StandardCard title="Filters" icon={Filter}>
           <div className="flex flex-col md:flex-row gap-4">
             <div className="flex-1">
               <div className="relative">
@@ -223,184 +154,182 @@ const TutorialManagement = () => {
               ))}
             </select>
           </div>
-        </CardContent>
-      </Card>
+        </StandardCard>
+      }
+    >
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <StatCard title="Total Tutorials" value={tutorials.length} icon={BookOpen} />
+        <StatCard title="Published" value={tutorials.filter(t => t.is_published).length} icon={Eye} />
+        <StatCard title="Featured" value={tutorials.filter(t => t.is_featured).length} icon={Star} />
+        <StatCard title="Total Views" value={tutorials.reduce((sum, t) => sum + (t.view_count || 0), 0)} icon={Users} />
+      </div>
 
-      {/* Tutorials Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Tutorials ({filteredTutorials.length})</CardTitle>
-          <CardDescription>
-            Manage all tutorials, their visibility, and content
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {isLoading ? (
-            <div className="space-y-4">
-              {[...Array(5)].map((_, i) => (
-                <div key={i} className="h-16 bg-muted animate-pulse rounded"></div>
-              ))}
-            </div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Title</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Difficulty</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-center">Views</TableHead>
-                  <TableHead className="text-center">Likes</TableHead>
-                  <TableHead>Created</TableHead>
-                  <TableHead className="w-[100px]">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredTutorials.map((tutorial) => (
-                  <TableRow key={tutorial.id}>
-                    <TableCell>
-                      <div className="space-y-1">
-                        <div className="font-medium flex items-center gap-2">
-                          {tutorial.title}
-                          {tutorial.is_featured && (
-                            <Star className="h-4 w-4 text-yellow-500" />
-                          )}
-                        </div>
-                        {tutorial.excerpt && (
-                          <p className="text-sm text-muted-foreground truncate max-w-md">
-                            {tutorial.excerpt}
-                          </p>
-                        )}
-                        {tutorial.estimated_time && (
-                          <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                            <Clock className="h-3 w-3" />
-                            {tutorial.estimated_time} min
-                          </div>
+      <StandardCard title={`Tutorials (${filteredTutorials.length})`}>
+        {isLoading ? (
+          <div className="space-y-4">
+            {[...Array(5)].map((_, i) => (
+              <div key={i} className="h-16 bg-muted animate-pulse rounded"></div>
+            ))}
+          </div>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Title</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead>Difficulty</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-center">Views</TableHead>
+                <TableHead className="text-center">Likes</TableHead>
+                <TableHead>Created</TableHead>
+                <TableHead className="w-[100px]">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredTutorials.map((tutorial) => (
+                <TableRow key={tutorial.id}>
+                  <TableCell>
+                    <div className="space-y-1">
+                      <div className="font-medium flex items-center gap-2">
+                        {tutorial.title}
+                        {tutorial.is_featured && (
+                          <Star className="h-4 w-4 text-yellow-500" />
                         )}
                       </div>
-                    </TableCell>
-                    
-                    <TableCell>
-                      {tutorial.category_name ? (
-                        <Badge variant="secondary">{tutorial.category_name}</Badge>
-                      ) : (
-                        <span className="text-muted-foreground">-</span>
+                      {tutorial.excerpt && (
+                        <p className="text-sm text-muted-foreground truncate max-w-md">
+                          {tutorial.excerpt}
+                        </p>
                       )}
-                    </TableCell>
-                    
-                    <TableCell>
-                      <Badge className={getDifficultyColor(tutorial.difficulty)}>
-                        {tutorial.difficulty}
-                      </Badge>
-                    </TableCell>
-                    
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        {tutorial.is_published ? (
-                          <Badge className="bg-green-100 text-green-800">Published</Badge>
-                        ) : (
-                          <Badge variant="secondary">Draft</Badge>
-                        )}
-                      </div>
-                    </TableCell>
-                    
-                    <TableCell className="text-center">
-                      {tutorial.view_count || 0}
-                    </TableCell>
-                    
-                    <TableCell className="text-center">
-                      {tutorial.likes_count || 0}
-                    </TableCell>
-                    
-                    <TableCell>
-                      <div className="text-sm">
-                        {new Date(tutorial.created_at).toLocaleDateString()}
-                      </div>
-                    </TableCell>
-                    
-                    <TableCell>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm">
-                            <MoreHorizontal className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem>
-                            <Edit2 className="h-4 w-4 mr-2" />
-                            Edit
-                          </DropdownMenuItem>
-                          
-                          <DropdownMenuItem
-                            onClick={() => handleTogglePublished(tutorial.id, tutorial.is_published)}
-                          >
-                            {tutorial.is_published ? (
-                              <>
-                                <EyeOff className="h-4 w-4 mr-2" />
-                                Unpublish
-                              </>
-                            ) : (
-                              <>
-                                <Eye className="h-4 w-4 mr-2" />
-                                Publish
-                              </>
-                            )}
-                          </DropdownMenuItem>
-                          
-                          <DropdownMenuItem
-                            onClick={() => handleToggleFeatured(tutorial.id, tutorial.is_featured)}
-                          >
-                            {tutorial.is_featured ? (
-                              <>
-                                <StarOff className="h-4 w-4 mr-2" />
-                                Unfeature
-                              </>
-                            ) : (
-                              <>
-                                <Star className="h-4 w-4 mr-2" />
-                                Feature
-                              </>
-                            )}
-                          </DropdownMenuItem>
-                          
-                          <DropdownMenuSeparator />
-                          
-                          <DropdownMenuItem
-                            onClick={() => handleDelete(tutorial.id, tutorial.title)}
-                            className="text-destructive focus:text-destructive"
-                          >
-                            <Trash2 className="h-4 w-4 mr-2" />
-                            Delete
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-          
-          {filteredTutorials.length === 0 && !isLoading && (
-            <div className="text-center py-8">
-              <BookOpen className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-lg font-semibold mb-2">No tutorials found</h3>
-              <p className="text-muted-foreground mb-4">
-                {searchQuery || selectedCategory !== "all" 
-                  ? "No tutorials match your current filters." 
-                  : "Create your first tutorial to get started."}
-              </p>
-              <CreateTutorialDialog>
-                <Button>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Create Tutorial
-                </Button>
-              </CreateTutorialDialog>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-    </div>
+                      {tutorial.estimated_time && (
+                        <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                          <Clock className="h-3 w-3" />
+                          {tutorial.estimated_time} min
+                        </div>
+                      )}
+                    </div>
+                  </TableCell>
+                  
+                  <TableCell>
+                    {tutorial.category_name ? (
+                      <Badge variant="secondary">{tutorial.category_name}</Badge>
+                    ) : (
+                      <span className="text-muted-foreground">-</span>
+                    )}
+                  </TableCell>
+                  
+                  <TableCell>
+                    <Badge className={getDifficultyColor(tutorial.difficulty)}>
+                      {tutorial.difficulty}
+                    </Badge>
+                  </TableCell>
+                  
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      {tutorial.is_published ? (
+                        <Badge className="bg-green-100 text-green-800">Published</Badge>
+                      ) : (
+                        <Badge variant="secondary">Draft</Badge>
+                      )}
+                    </div>
+                  </TableCell>
+                  
+                  <TableCell className="text-center">
+                    {tutorial.view_count || 0}
+                  </TableCell>
+                  
+                  <TableCell className="text-center">
+                    {tutorial.likes_count || 0}
+                  </TableCell>
+                  
+                  <TableCell>
+                    <div className="text-sm">
+                      {new Date(tutorial.created_at).toLocaleDateString()}
+                    </div>
+                  </TableCell>
+                  
+                  <TableCell>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="sm">
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem>
+                          <Edit2 className="h-4 w-4 mr-2" />
+                          Edit
+                        </DropdownMenuItem>
+                        
+                        <DropdownMenuItem
+                          onClick={() => handleTogglePublished(tutorial.id, tutorial.is_published)}
+                        >
+                          {tutorial.is_published ? (
+                            <>
+                              <EyeOff className="h-4 w-4 mr-2" />
+                              Unpublish
+                            </>
+                          ) : (
+                            <>
+                              <Eye className="h-4 w-4 mr-2" />
+                              Publish
+                            </>
+                          )}
+                        </DropdownMenuItem>
+                        
+                        <DropdownMenuItem
+                          onClick={() => handleToggleFeatured(tutorial.id, tutorial.is_featured)}
+                        >
+                          {tutorial.is_featured ? (
+                            <>
+                              <StarOff className="h-4 w-4 mr-2" />
+                              Unfeature
+                            </>
+                          ) : (
+                            <>
+                              <Star className="h-4 w-4 mr-2" />
+                              Feature
+                            </>
+                          )}
+                        </DropdownMenuItem>
+                        
+                        <DropdownMenuSeparator />
+                        
+                        <DropdownMenuItem
+                          onClick={() => handleDelete(tutorial.id, tutorial.title)}
+                          className="text-destructive focus:text-destructive"
+                        >
+                          <Trash2 className="h-4 w-4 mr-2" />
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+        
+        {filteredTutorials.length === 0 && !isLoading && (
+          <div className="text-center py-8">
+            <BookOpen className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+            <h3 className="text-lg font-semibold mb-2">No tutorials found</h3>
+            <p className="text-muted-foreground mb-4">
+              {searchQuery || selectedCategory !== "all" 
+                ? "No tutorials match your current filters." 
+                : "Create your first tutorial to get started."}
+            </p>
+            <CreateTutorialDialog>
+              <Button>
+                <Plus className="h-4 w-4 mr-2" />
+                Create Tutorial
+              </Button>
+            </CreateTutorialDialog>
+          </div>
+        )}
+      </StandardCard>
+    </ListPage>
   );
 };
 

@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResonNet Testnet Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 0;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            margin-bottom: 40px;
+            border-radius: 10px;
+        }
+        
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #00ff88, #00aaff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            color: #888;
+            font-size: 1.2em;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .card {
+            background: #1a1a2e;
+            border: 1px solid #2a2a3e;
+            border-radius: 10px;
+            padding: 25px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.1);
+        }
+        
+        .card h2 {
+            color: #00ff88;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        .status {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+        }
+        
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 10px;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-indicator.active {
+            background: #00ff88;
+        }
+        
+        .status-indicator.warning {
+            background: #ffaa00;
+        }
+        
+        .status-indicator.error {
+            background: #ff4444;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+        }
+        
+        .metric-value {
+            color: #00aaff;
+            font-weight: bold;
+        }
+        
+        button {
+            background: linear-gradient(45deg, #00ff88, #00aaff);
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin: 10px 5px;
+        }
+        
+        button:hover {
+            transform: scale(1.05);
+        }
+        
+        button:active {
+            transform: scale(0.95);
+        }
+        
+        .console {
+            background: #000;
+            border: 1px solid #333;
+            border-radius: 5px;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            height: 300px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+        
+        .console-line {
+            margin: 5px 0;
+        }
+        
+        .console-line.success {
+            color: #00ff88;
+        }
+        
+        .console-line.error {
+            color: #ff4444;
+        }
+        
+        .console-line.info {
+            color: #00aaff;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 5px;
+            color: #e0e0e0;
+            font-family: inherit;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #333;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            border-bottom: 2px solid #00ff88;
+            color: #00ff88;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ResonNet Testnet</h1>
+            <p class="subtitle">Quantum-Inspired Distributed Computing Network</p>
+        </header>
+        
+        <div class="grid">
+            <!-- Network Status Card -->
+            <div class="card">
+                <h2>Network Status</h2>
+                <div class="status">
+                    <div class="status-indicator active"></div>
+                    <span>Network Online</span>
+                </div>
+                <div class="metric">
+                    <span>Chain ID</span>
+                    <span class="metric-value" id="chainId">7357</span>
+                </div>
+                <div class="metric">
+                    <span>Block Height</span>
+                    <span class="metric-value" id="blockHeight">0</span>
+                </div>
+                <div class="metric">
+                    <span>Connected Nodes</span>
+                    <span class="metric-value" id="nodeCount">7</span>
+                </div>
+            </div>
+            
+            <!-- Quantum Field Card -->
+            <div class="card">
+                <h2>Quantum Field</h2>
+                <div class="status">
+                    <div class="status-indicator active"></div>
+                    <span>Field Coherent</span>
+                </div>
+                <div class="metric">
+                    <span>Coherence Level</span>
+                    <span class="metric-value" id="coherence">0.95</span>
+                </div>
+                <div class="metric">
+                    <span>Prime Anchors</span>
+                    <span class="metric-value" id="primeAnchors">8/8</span>
+                </div>
+                <div class="metric">
+                    <span>Phase Lock</span>
+                    <span class="metric-value" id="phaseLock">LOCKED</span>
+                </div>
+            </div>
+            
+            <!-- Validators Card -->
+            <div class="card">
+                <h2>Validator Constellation</h2>
+                <div class="status">
+                    <div class="status-indicator active"></div>
+                    <span>All Validators Active</span>
+                </div>
+                <div class="metric">
+                    <span>Primary Validators</span>
+                    <span class="metric-value">3/3</span>
+                </div>
+                <div class="metric">
+                    <span>Secondary Validators</span>
+                    <span class="metric-value">2/2</span>
+                </div>
+                <div class="metric">
+                    <span>Observer Nodes</span>
+                    <span class="metric-value">2/2</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Interactive Section -->
+        <div class="card">
+            <h2>Interactive Console</h2>
+            
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('identity')">Identity</div>
+                <div class="tab" onclick="switchTab('domain')">Domains</div>
+                <div class="tab" onclick="switchTab('quantum')">Quantum</div>
+                <div class="tab" onclick="switchTab('raw')">Raw RPC</div>
+            </div>
+            
+            <!-- Identity Tab -->
+            <div id="identity-tab" class="tab-content active">
+                <h3>Create Identity</h3>
+                <input type="text" id="identityName" placeholder="Identity Name">
+                <input type="email" id="identityEmail" placeholder="Email (optional)">
+                <button onclick="createIdentity()">Create Self-Sovereign Identity</button>
+                
+                <h3>Query Identity</h3>
+                <input type="text" id="queryDid" placeholder="DID (e.g., did:resonet:alice123...)">
+                <button onclick="queryIdentity()">Query Identity</button>
+            </div>
+            
+            <!-- Domain Tab -->
+            <div id="domain-tab" class="tab-content">
+                <h3>Create Domain</h3>
+                <input type="text" id="domainName" placeholder="Domain Name">
+                <input type="text" id="domainParent" placeholder="Parent Domain (default: resonet)">
+                <button onclick="createDomain()">Create Domain</button>
+                
+                <h3>List Domains</h3>
+                <button onclick="listDomains()">Show Domain Hierarchy</button>
+            </div>
+            
+            <!-- Quantum Tab -->
+            <div id="quantum-tab" class="tab-content">
+                <h3>Quantum Operations</h3>
+                <button onclick="getQuantumField()">Get Quantum Field State</button>
+                <button onclick="getPrimeResonance()">Calculate Prime Resonance</button>
+                <input type="text" id="resonanceDid" placeholder="DID for resonance calculation">
+            </div>
+            
+            <!-- Raw RPC Tab -->
+            <div id="raw-tab" class="tab-content">
+                <h3>Raw RPC Call</h3>
+                <input type="text" id="rpcMethod" placeholder="Method (e.g., net_status)">
+                <textarea id="rpcParams" placeholder='Parameters (JSON array, e.g., ["param1", "param2"])'></textarea>
+                <button onclick="sendRawRPC()">Send RPC Call</button>
+            </div>
+            
+            <!-- Console Output -->
+            <div class="console" id="console">
+                <div class="console-line info">Welcome to ResonNet Testnet Interface</div>
+                <div class="console-line info">Connected to: http://localhost:8545</div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // ResonNet Client
+        class ResonNetClient {
+            constructor(endpoint = 'http://localhost:8545') {
+                this.endpoint = endpoint;
+            }
+            
+            async request(method, params = []) {
+                try {
+                    const response = await fetch(this.endpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            jsonrpc: '2.0',
+                            method,
+                            params,
+                            id: Date.now()
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    if (data.error) throw new Error(data.error.message);
+                    return data.result;
+                } catch (error) {
+                    throw error;
+                }
+            }
+        }
+        
+        const client = new ResonNetClient();
+        
+        // Console logging
+        function log(message, type = 'info') {
+            const console = document.getElementById('console');
+            const line = document.createElement('div');
+            line.className = `console-line ${type}`;
+            line.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            console.appendChild(line);
+            console.scrollTop = console.scrollHeight;
+        }
+        
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+        }
+        
+        // Identity operations
+        async function createIdentity() {
+            const name = document.getElementById('identityName').value;
+            const email = document.getElementById('identityEmail').value;
+            
+            if (!name) {
+                log('Please enter an identity name', 'error');
+                return;
+            }
+            
+            try {
+                log(`Creating identity for ${name}...`, 'info');
+                const result = await client.request('identity_create', [{
+                    type: 'self-sovereign',
+                    metadata: { name, email }
+                }]);
+                
+                log(`✅ Identity created: ${result.did}`, 'success');
+                log(`Public Key: ${result.publicKey}`, 'info');
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+        
+        async function queryIdentity() {
+            const did = document.getElementById('queryDid').value;
+            
+            if (!did) {
+                log('Please enter a DID', 'error');
+                return;
+            }
+            
+            try {
+                log(`Querying identity ${did}...`, 'info');
+                const result = await client.request('identity_get', [did]);
+                
+                log(`✅ Identity found:`, 'success');
+                log(`Type: ${result.type}`, 'info');
+                log(`Created: ${result.created}`, 'info');
+                log(`Metadata: ${JSON.stringify(result.metadata)}`, 'info');
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+        
+        // Domain operations
+        async function createDomain() {
+            const name = document.getElementById('domainName').value;
+            const parent = document.getElementById('domainParent').value || 'resonet';
+            
+            if (!name) {
+                log('Please enter a domain name', 'error');
+                return;
+            }
+            
+            try {
+                log(`Creating domain ${name} under ${parent}...`, 'info');
+                const result = await client.request('domains_create', [{
+                    name,
+                    parent,
+                    owner: 'did:resonet:genesis' // Using genesis identity for demo
+                }]);
+                
+                log(`✅ Domain created: ${result.fqdn}`, 'success');
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+        
+        async function listDomains() {
+            try {
+                log('Fetching domain hierarchy...', 'info');
+                const result = await client.request('domains_getHierarchy');
+                
+                log('✅ Domain Hierarchy:', 'success');
+                log(`Root: ${result.root}`, 'info');
+                log(`System: ${result.system.join(', ')}`, 'info');
+                log(`Test: ${result.test.join(', ')}`, 'info');
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+        
+        // Quantum operations
+        async function getQuantumField() {
+            try {
+                log('Querying quantum field state...', 'info');
+                const result = await client.request('quantum_getField');
+                
+                log('✅ Quantum Field State:', 'success');
+                log(`Coherence: ${result.coherence}`, 'info');
+                log(`Active Anchors: ${result.anchors.join(', ')}`, 'info');
+                log(`Resonance Patterns: ${result.patterns}`, 'info');
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+        
+        async function getPrimeResonance() {
+            const did = document.getElementById('resonanceDid').value;
+            
+            if (!did) {
+                log('Please enter a DID for resonance calculation', 'error');
+                return;
+            }
+            
+            try {
+                log(`Calculating prime resonance for ${did}...`, 'info');
+                const result = await client.request('quantum_getResonance', [did]);
+                
+                log('✅ Prime Resonance:', 'success');
+                log(`Anchor: ${result.anchor}`, 'info');
+                log(`Pattern: [${result.pattern.join(', ')}]`, 'info');
+                log(`Frequency: ${result.frequency} Hz`, 'info');
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+        
+        // Raw RPC
+        async function sendRawRPC() {
+            const method = document.getElementById('rpcMethod').value;
+            const paramsStr = document.getElementById('rpcParams').value;
+            
+            if (!method) {
+                log('Please enter a method name', 'error');
+                return;
+            }
+            
+            try {
+                const params = paramsStr ? JSON.parse(paramsStr) : [];
+                log(`Sending RPC: ${method}(${JSON.stringify(params)})`, 'info');
+                
+                const result = await client.request(method, params);
+                log('✅ Result:', 'success');
+                log(JSON.stringify(result, null, 2), 'info');
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+        
+        // Auto-update status
+        async function updateStatus() {
+            try {
+                const status = await client.request('net_status');
+                document.getElementById('blockHeight').textContent = status.blockHeight || '0';
+                
+                const coherence = await client.request('quantum_getCoherence');
+                document.getElementById('coherence').textContent = coherence.value || '0.95';
+            } catch (error) {
+                // Network might not be fully ready yet
+            }
+        }
+        
+        // Update status every 5 seconds
+        setInterval(updateStatus, 5000);
+        updateStatus();
+    </script>
+</body>
+</html>

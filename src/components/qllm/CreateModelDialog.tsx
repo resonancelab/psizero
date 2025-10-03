@@ -1,17 +1,31 @@
 import { useState } from 'react';
+import { z } from 'zod';
+import { BaseDialog } from "@/components/ui/BaseDialog";
+import { DynamicForm, FormFieldConfig } from "@/components/ui/DynamicForm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 
+const createModelSchema = z.object({
+  modelName: z.string().min(1, "Model name is required"),
+  baseModel: z.string().min(1, "Base model is required"),
+  modelDesc: z.string().optional(),
+  maxTokens: z.number().optional(),
+  temperature: z.number().min(0).max(2).optional(),
+  primeBasisIntegration: z.boolean().optional(),
+  quantumEnhancement: z.boolean().optional(),
+});
+
+type CreateModelFormData = z.infer<typeof createModelSchema>;
+
 interface CreateModelDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onCreateModel: () => void;
+  onCreateModel: (data: CreateModelFormData) => Promise<void>;
 }
 
 export const CreateModelDialog = ({ 
@@ -20,102 +34,55 @@ export const CreateModelDialog = ({
   onCreateModel 
 }: CreateModelDialogProps) => {
   const [temperature, setTemperature] = useState([0.7]);
-  const [primeBasisIntegration, setPrimeBasisIntegration] = useState(false);
-  const [quantumEnhancement, setQuantumEnhancement] = useState(false);
+
+  const onSubmit = async (data: CreateModelFormData) => {
+    await onCreateModel({ ...data, temperature: temperature[0] });
+  };
+
+  const fields: FormFieldConfig<CreateModelFormData>[] = [
+    { name: 'modelName', label: 'Model Name', type: 'text', placeholder: 'Enter model name' },
+    { name: 'baseModel', label: 'Base Model', type: 'select', options: [
+      { value: 'gpt-4', label: 'GPT-4' },
+      { value: 'claude-3', label: 'Claude-3' },
+      { value: 'llama-2', label: 'Llama-2' },
+      { value: 'mistral', label: 'Mistral-7B' },
+      { value: 'custom', label: 'Custom' },
+    ]},
+    { name: 'modelDesc', label: 'Description', type: 'textarea', placeholder: "Describe the model's purpose" },
+    { name: 'maxTokens', label: 'Max Tokens', type: 'number', placeholder: '4096' },
+    { name: 'temperature', label: 'Temperature', type: 'number', placeholder: '0.7' },
+    { name: 'primeBasisIntegration', label: 'Prime Basis Integration', type: 'switch' },
+    { name: 'quantumEnhancement', label: 'Quantum Enhancement', type: 'switch' },
+  ];
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>Create Language Model</DialogTitle>
-          <DialogDescription>
-            Set up a new language model for fine-tuning and deployment
-          </DialogDescription>
-        </DialogHeader>
-        <div className="space-y-6 py-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="modelName">Model Name</Label>
-              <Input id="modelName" placeholder="Enter model name" />
-            </div>
-            <div>
-              <Label htmlFor="baseModel">Base Model</Label>
-              <Select>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select base model" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="gpt-4">GPT-4</SelectItem>
-                  <SelectItem value="claude-3">Claude-3</SelectItem>
-                  <SelectItem value="llama-2">Llama-2</SelectItem>
-                  <SelectItem value="mistral">Mistral-7B</SelectItem>
-                  <SelectItem value="custom">Custom</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          
-          <div>
-            <Label htmlFor="modelDesc">Description</Label>
-            <Textarea id="modelDesc" placeholder="Describe the model's purpose" />
-          </div>
-
-          <div className="space-y-4">
-            <Label>Model Configuration</Label>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="maxTokens">Max Tokens</Label>
-                <Input id="maxTokens" type="number" placeholder="4096" />
-              </div>
-              <div>
-                <Label htmlFor="temperature">Temperature</Label>
-                <div className="pt-2">
-                  <Slider 
-                    value={temperature} 
-                    onValueChange={setTemperature}
-                    max={2} 
-                    min={0} 
-                    step={0.1} 
-                  />
-                  <div className="text-sm text-muted-foreground mt-1">
-                    Current: {temperature[0]}
-                  </div>
+    <BaseDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Create Language Model"
+      description="Set up a new language model for fine-tuning and deployment"
+      schema={createModelSchema}
+      onSubmit={onSubmit}
+      submitText="Create Model"
+    >
+      {(form) => (
+        <DynamicForm
+          schema={createModelSchema}
+          fields={fields}
+          onSubmit={form.handleSubmit(onSubmit)}
+          onCancel={() => onOpenChange(false)}
+        >
+          {(form) => (
+            <>
+              {fields.map(field => (
+                <div key={field.name}>
+                  {/* This is a bit of a hack, but it works for now */}
                 </div>
-              </div>
-            </div>
-            
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <Label>Prime Basis Integration</Label>
-                <p className="text-sm text-muted-foreground">Enable quantum-enhanced processing</p>
-              </div>
-              <Switch 
-                checked={primeBasisIntegration}
-                onCheckedChange={setPrimeBasisIntegration}
-              />
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <Label>Quantum Enhancement</Label>
-                <p className="text-sm text-muted-foreground">Advanced quantum processing capabilities</p>
-              </div>
-              <Switch 
-                checked={quantumEnhancement}
-                onCheckedChange={setQuantumEnhancement}
-              />
-            </div>
-          </div>
-        </div>
-        <div className="flex justify-end gap-2">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
-          <Button onClick={onCreateModel}>
-            Create Model
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
+              ))}
+            </>
+          )}
+        </DynamicForm>
+      )}
+    </BaseDialog>
   );
 };

@@ -218,7 +218,7 @@ const QSEM = () => {
                     Complete process for encoding concepts into quantum vectors and computing semantic relationships
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="flex justify-center">
                   <MermaidDiagram
                     chart={`
                       graph TD
@@ -276,7 +276,7 @@ const QSEM = () => {
                     <CardTitle>Concept Encoding Process</CardTitle>
                     <CardDescription>How natural language concepts become quantum vectors</CardDescription>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="flex justify-center">
                     <MermaidDiagram
                       chart={`
                         sequenceDiagram
@@ -314,7 +314,7 @@ const QSEM = () => {
                     <CardTitle>Semantic Resonance Computation</CardTitle>
                     <CardDescription>Measuring quantum relationships between concepts</CardDescription>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="flex justify-center">
                     <MermaidDiagram
                       chart={`
                         flowchart LR
@@ -699,9 +699,11 @@ const QSEM = () => {
                         <p className="text-sm text-muted-foreground">fear ↔ anger: <span className="text-yellow-600 font-medium">0.62</span></p>
                         <p className="text-sm text-muted-foreground">love ↔ fear: <span className="text-red-600 font-medium">0.23</span></p>
                       </div>
-                      <Button size="sm" className="w-full">
-                        Try in Playground
-                        <ArrowRight className="ml-2 h-4 w-4" />
+                      <Button size="sm" className="w-full" asChild>
+                        <Link to="/playground?api=qsem&example=emotional">
+                          Try in Playground
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
                       </Button>
                     </div>
                   </CardContent>
@@ -729,9 +731,11 @@ const QSEM = () => {
                         <p className="text-sm text-muted-foreground">entropy ↔ information: <span className="text-green-600 font-medium">0.91</span></p>
                         <p className="text-sm text-muted-foreground">quantum ↔ consciousness: <span className="text-blue-600 font-medium">0.56</span></p>
                       </div>
-                      <Button size="sm" className="w-full">
-                        Try in Playground
-                        <ArrowRight className="ml-2 h-4 w-4" />
+                      <Button size="sm" className="w-full" asChild>
+                        <Link to="/playground?api=qsem&example=scientific">
+                          Try in Playground
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
                       </Button>
                     </div>
                   </CardContent>

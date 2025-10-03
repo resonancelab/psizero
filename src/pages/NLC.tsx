@@ -261,7 +261,7 @@ const NLC = () => {
                     Complete process for establishing and maintaining quantum communication channels
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="flex justify-center">
                   <MermaidDiagram
                     chart={`
                       graph TD
@@ -333,7 +333,7 @@ const NLC = () => {
                     <CardTitle>Channel Synchronization</CardTitle>
                     <CardDescription>Prime eigenstate synchronization process</CardDescription>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="flex justify-center">
                     <MermaidDiagram
                       chart={`
                         sequenceDiagram
@@ -380,7 +380,7 @@ const NLC = () => {
                     <CardTitle>Message Transmission</CardTitle>
                     <CardDescription>Quantum message encoding and transmission process</CardDescription>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="flex justify-center">
                     <MermaidDiagram
                       chart={`
                         flowchart TB
@@ -706,6 +706,25 @@ const NLC = () => {
                   </CardContent>
                 </Card>
               )}
+
+              {/* Interactive NLC Visualization */}
+              {isAuthenticated && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Radio className="h-5 w-5 text-green-500" />
+                      Interactive NLC Demonstration
+                    </CardTitle>
+                    <CardDescription>
+                      Experience real-time quantum communication channel synchronization, phase alignment with golden and silver ratios,
+                      and message transmission through non-local quantum entanglement.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <NLCVisualization />
+                  </CardContent>
+                </Card>
+              )}
             </TabsContent>
 
             <TabsContent value="endpoints" className="space-y-6">
@@ -952,25 +971,6 @@ const NLC = () => {
               </Button>
             </div>
           </div>
-        </div>
-
-        {/* Interactive Visualization */}
-        <div className="mb-12">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Radio className="h-5 w-5 text-green-500" />
-                Interactive NLC Demonstration
-              </CardTitle>
-              <p className="text-sm text-muted-foreground">
-                Experience real-time quantum communication channel synchronization, phase alignment with golden and silver ratios,
-                and message transmission through non-local quantum entanglement.
-              </p>
-            </CardHeader>
-            <CardContent>
-              <NLCVisualization />
-            </CardContent>
-          </Card>
         </div>
       </Section>
     </PageLayout>

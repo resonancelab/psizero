@@ -1,7 +1,6 @@
 import { useState } from "react";
-import PageLayout from "@/components/layout/PageLayout";
-import Section from "@/components/layout/Section";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { StandardPage } from "@/components/layout/StandardPage";
+import { StandardCard } from "@/components/ui/StandardCard";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -64,102 +63,83 @@ const Help = () => {
   );
 
   return (
-    <PageLayout>
-      <Section padding="lg">
-        <div className="max-w-4xl mx-auto">
-          <div className="mb-8 text-center">
-            <h1 className="text-3xl font-bold text-foreground mb-2">
-              Help Center
-            </h1>
-            <p className="text-muted-foreground">
-              Find answers to common questions and get the help you need
-            </p>
-          </div>
-
-          <div className="mb-8">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-              <Input
-                placeholder="Search for help..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-            {categories.map((category) => {
-              const Icon = category.icon;
-              return (
-                <Card key={category.title} className="hover:shadow-md transition-shadow cursor-pointer">
-                  <CardHeader className="text-center">
-                    <div className="mx-auto w-12 h-12 bg-api-secondary/10 rounded-lg flex items-center justify-center mb-2">
-                      <Icon className="h-6 w-6 text-api-secondary" />
-                    </div>
-                    <CardTitle className="text-lg">{category.title}</CardTitle>
-                    <CardDescription>{category.description}</CardDescription>
-                  </CardHeader>
-                  <CardContent className="text-center">
-                    <Button variant="outline" className="w-full">
-                      Learn More
-                    </Button>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-
-          <div>
-            <h2 className="text-2xl font-semibold mb-6">Frequently Asked Questions</h2>
-            {filteredFaqs.length > 0 ? (
-              <Card>
-                <CardContent className="pt-6">
-                  <Accordion type="single" collapsible>
-                    {filteredFaqs.map((faq, index) => (
-                      <AccordionItem key={index} value={`item-${index}`}>
-                        <AccordionTrigger className="text-left">
-                          {faq.question}
-                        </AccordionTrigger>
-                        <AccordionContent className="text-muted-foreground">
-                          {faq.answer}
-                        </AccordionContent>
-                      </AccordionItem>
-                    ))}
-                  </Accordion>
-                </CardContent>
-              </Card>
-            ) : (
-              <Card>
-                <CardContent className="pt-6 text-center">
-                  <p className="text-muted-foreground">
-                    No results found for "{searchQuery}". Try different keywords or{" "}
-                    <Button variant="link" className="p-0 h-auto" onClick={() => setSearchQuery("")}>
-                      clear your search
-                    </Button>
-                    .
-                  </p>
-                </CardContent>
-              </Card>
-            )}
-          </div>
-
-          <div className="mt-12 text-center">
-            <Card>
-              <CardContent className="pt-6">
-                <h3 className="text-xl font-semibold mb-2">Still need help?</h3>
-                <p className="text-muted-foreground mb-4">
-                  Can't find what you're looking for? Our support team is ready to help.
-                </p>
-                <Button>
-                  Contact Support
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
+    <StandardPage
+      title="Help Center"
+      description="Find answers to common questions and get the help you need"
+    >
+      <div className="mb-8">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+          <Input
+            placeholder="Search for help..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-10"
+          />
         </div>
-      </Section>
-    </PageLayout>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+        {categories.map((category) => {
+          const Icon = category.icon;
+          return (
+            <StandardCard
+              key={category.title}
+              title={category.title}
+              description={category.description}
+              icon={Icon}
+              clickable
+              onClick={() => window.location.href = category.link}
+            >
+              <Button variant="outline" className="w-full">
+                Learn More
+              </Button>
+            </StandardCard>
+          );
+        })}
+      </div>
+
+      <div>
+        <h2 className="text-2xl font-semibold mb-6">Frequently Asked Questions</h2>
+        {filteredFaqs.length > 0 ? (
+          <StandardCard title="Frequently Asked Questions">
+            <Accordion type="single" collapsible>
+              {filteredFaqs.map((faq, index) => (
+                <AccordionItem key={index} value={`item-${index}`}>
+                  <AccordionTrigger className="text-left">
+                    {faq.question}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-muted-foreground">
+                    {faq.answer}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </StandardCard>
+        ) : (
+          <StandardCard title="No Results Found">
+            <p className="text-muted-foreground">
+              No results found for "{searchQuery}". Try different keywords or{" "}
+              <Button variant="link" className="p-0 h-auto" onClick={() => setSearchQuery("")}>
+                clear your search
+              </Button>
+              .
+            </p>
+          </StandardCard>
+        )}
+      </div>
+
+      <div className="mt-12 text-center">
+        <StandardCard title="Still need help?">
+          <p className="text-muted-foreground mb-4">
+            Can't find what you're looking for? Our support team is ready to help.
+          </p>
+          <Button>
+            Contact Support
+          </Button>
+        </StandardCard>
+      </div>
+    </StandardPage>
   );
 };
 

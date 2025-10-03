@@ -217,7 +217,7 @@ const QuantumOptimizer = () => {
     
     // Generate problem instance based on type and difficulty
     if (problem.type === 'tsp') {
-      generateNewTSPInstanceWithDifficulty(problem.difficulty);
+      generateNewTSPInstanceWithDifficulty(problem.difficulty, problem);
       setCurrentSubsetProblem(null);
     } else if (problem.type === 'subset_sum') {
       generateNewSubsetProblemWithDifficulty(problem.difficulty);
@@ -241,7 +241,7 @@ const QuantumOptimizer = () => {
     
     // Regenerate problem with new difficulty
     if (selectedProblem.type === 'tsp') {
-      generateNewTSPInstanceWithDifficulty(level);
+      generateNewTSPInstanceWithDifficulty(level, selectedProblem);
     } else if (selectedProblem.type === 'subset_sum') {
       generateNewSubsetProblemWithDifficulty(level);
     }
@@ -257,16 +257,26 @@ const QuantumOptimizer = () => {
     setCurrentTSPInstance(tspInstance);
   };
 
-  const generateNewTSPInstanceWithDifficulty = (difficulty: string) => {
-    if (!selectedProblem) return;
+  const generateNewTSPInstanceWithDifficulty = (difficulty: string, problem?: OptimizationProblem) => {
+    const targetProblem = problem || selectedProblem;
+    if (!targetProblem) {
+      return;
+    }
     
-    const params = selectedProblem.difficultyParams[difficulty.toLowerCase() as keyof typeof selectedProblem.difficultyParams] as Record<string, unknown>;
+    const difficultyKey = difficulty.toLowerCase() as keyof typeof targetProblem.difficultyParams;
+    const params = targetProblem.difficultyParams[difficultyKey] as Record<string, unknown>;
+    
+    if (!params || typeof params.cityCount !== 'number') {
+      return;
+    }
+    
     const tspInstance = generateTSPInstance({
       cityCount: params.cityCount as number,
       seed: 12345,
       clustered: params.clustered as boolean,
       clusterCount: params.clusterCount as number
     });
+    
     setCurrentTSPInstance(tspInstance);
     setCityCount(params.cityCount as number); // Update legacy state for compatibility
   };
@@ -615,7 +625,7 @@ const QuantumOptimizer = () => {
             <div className="lg:col-span-2">
               {/* Universal Configuration Panel */}
               {selectedProblem && (
-                <Card className="mb-4">
+                <Card className="mb-4 bg-gray-800/50 border-gray-700">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                       <Settings className="h-5 w-5" />
@@ -695,15 +705,15 @@ const QuantumOptimizer = () => {
                       </div>
 
                       {/* Problem-specific information */}
-                      <div className="bg-gray-50 rounded-lg p-3">
+                      <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700">
                         <div className="flex items-center justify-between mb-2">
-                          <h5 className="text-sm font-medium">Current Configuration:</h5>
+                          <h5 className="text-sm font-medium text-gray-100">Current Configuration:</h5>
                           <Button
                             variant="outline"
                             size="sm"
                             onClick={() => {
                               if (selectedProblem.type === 'tsp') {
-                                generateNewTSPInstanceWithDifficulty(difficultyConfig.level);
+                                generateNewTSPInstanceWithDifficulty(difficultyConfig.level, selectedProblem);
                               } else if (selectedProblem.type === 'subset_sum') {
                                 generateNewSubsetProblemWithDifficulty(difficultyConfig.level);
                               }
@@ -769,34 +779,7 @@ const QuantumOptimizer = () => {
                 </Card>
               )}
 
-             <Card className="h-full">
-               {/* Problem-Specific Visualizers */}
-               {selectedProblem?.type === 'tsp' && currentTSPInstance && (
-                 <div className="mb-6">
-                   <TSPVisualizer
-                     instance={currentTSPInstance}
-                     solution={solution?.solution}
-                     isOptimizing={isOptimizing}
-                   />
-                 </div>
-               )}
-               
-               
-               {selectedProblem?.type === '3sat' && (
-                 <div className="mb-6">
-                   <ThreeSATDemo
-                     onSolve={(instance, assignment) => {
-                       setSolution({
-                         solution: assignment.map((val, idx) => val ? idx : -1).filter(x => x >= 0),
-                         satisfied: instance.isSatisfiable || false,
-                         iterations: 75
-                       });
-                     }}
-                     onProgress={setOptimizationProgress}
-                   />
-                 </div>
-               )}
-               
+             <Card className="overflow-visible bg-gray-800/50 border-gray-700">
                <CardHeader>
                   <div className="flex items-center justify-between">
                     <div>
@@ -849,7 +832,36 @@ const QuantumOptimizer = () => {
                     </div>
                   ) : solution ? (
                     <div className="space-y-6">
-                      <Alert className="border-green-200 bg-green-50">
+                      {/* Problem-Specific Visualizers - After Solution */}
+                      {selectedProblem?.type === 'tsp' && currentTSPInstance && (
+                        <div className="mb-6">
+                          <TSPVisualizer
+                            instance={currentTSPInstance}
+                            solution={solution?.solution}
+                            isOptimizing={isOptimizing}
+                          />
+                        </div>
+                      )}
+                      
+                      {selectedProblem?.type === '3sat' && (
+                        <div className="mb-6">
+                          <ThreeSATDemo
+                            onSolve={(instance, assignment) => {
+                              // Update solution if not already set
+                              if (!solution) {
+                                setSolution({
+                                  solution: assignment.map((val, idx) => val ? idx : -1).filter(x => x >= 0),
+                                  satisfied: instance.isSatisfiable || false,
+                                  iterations: 75
+                                });
+                              }
+                            }}
+                            onProgress={setOptimizationProgress}
+                          />
+                        </div>
+                      )}
+                      
+                      <Alert className="border-green-700 bg-green-900/30">
                         <Award className="h-4 w-4 text-green-600" />
                         <AlertTitle className="text-green-900">Optimization Complete!</AlertTitle>
                         <AlertDescription className="text-green-700">
@@ -861,7 +873,7 @@ const QuantumOptimizer = () => {
                       {selectedProblem?.type === 'subset_sum' && currentSubsetProblem ? (
                         <div className="space-y-4">
                           {/* Solution Summary */}
-                          <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg p-6 border border-green-200">
+                          <div className="bg-gradient-to-r from-green-900/30 to-emerald-900/30 rounded-lg p-6 border border-green-700">
                             <div className="text-center space-y-3">
                               <div className="text-2xl font-bold text-green-800">🎯 Target Achieved!</div>
                               <div className="text-lg text-green-700">
@@ -871,8 +883,8 @@ const QuantumOptimizer = () => {
                           </div>
 
                           {/* Visual Solution Display */}
-                          <div className="bg-white rounded-lg border p-6">
-                            <h4 className="font-semibold mb-4 text-center">Selected Numbers</h4>
+                          <div className="bg-gray-800/50 rounded-lg border border-gray-700 p-6">
+                            <h4 className="font-semibold mb-4 text-center text-gray-900">Selected Numbers</h4>
                             <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 mb-6">
                               {currentSubsetProblem.weights.map((num, index) => {
                                 const isSelected = solution.solution.includes(index);
@@ -899,7 +911,7 @@ const QuantumOptimizer = () => {
                             </div>
 
                             {/* Sum Calculation */}
-                            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4 border border-blue-200">
+                            <div className="bg-gradient-to-r from-blue-900/30 to-indigo-900/30 rounded-lg p-4 border border-blue-700">
                               <div className="text-center space-y-2">
                                 <div className="text-sm text-blue-600 font-medium">Calculation</div>
                                 <div className="text-lg font-mono">
@@ -922,17 +934,17 @@ const QuantumOptimizer = () => {
 
                             {/* Solution Stats */}
                             <div className="grid grid-cols-3 gap-4 mt-6">
-                              <div className="text-center p-3 bg-blue-50 rounded-lg">
+                              <div className="text-center p-3 bg-blue-900/30 rounded-lg border border-blue-700">
                                 <div className="text-xl font-bold text-blue-600">{solution.solution.length}</div>
                                 <div className="text-sm text-blue-700">Numbers Used</div>
                               </div>
-                              <div className="text-center p-3 bg-green-50 rounded-lg">
+                              <div className="text-center p-3 bg-green-900/30 rounded-lg border border-green-700">
                                 <div className="text-xl font-bold text-green-600">
                                   {Math.round((solution.solution.length / currentSubsetProblem.weights.length) * 100)}%
                                 </div>
                                 <div className="text-sm text-green-700">Of Total Set</div>
                               </div>
-                              <div className="text-center p-3 bg-purple-50 rounded-lg">
+                              <div className="text-center p-3 bg-purple-900/30 rounded-lg border border-purple-700">
                                 <div className="text-xl font-bold text-purple-600">{solution.iterations}</div>
                                 <div className="text-sm text-purple-700">Iterations</div>
                               </div>
@@ -941,9 +953,9 @@ const QuantumOptimizer = () => {
                         </div>
                       ) : (
                         /* Generic Solution Display for other problems */
-                        <div className="bg-gray-50 rounded-lg p-4">
-                          <h4 className="font-semibold mb-2">Solution Found:</h4>
-                          <pre className="text-sm bg-white p-3 rounded border">
+                        <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700">
+                          <h4 className="font-semibold mb-2 text-gray-100">Solution Found:</h4>
+                          <pre className="text-sm bg-gray-900 text-gray-100 p-3 rounded border border-gray-600">
                             {JSON.stringify(solution, null, 2)}
                           </pre>
                         </div>
@@ -952,25 +964,25 @@ const QuantumOptimizer = () => {
                       {/* Performance Metrics */}
                       {metrics && (
                         <div className="grid grid-cols-2 gap-4">
-                          <div className="bg-blue-50 p-4 rounded-lg">
+                          <div className="bg-blue-900/30 p-4 rounded-lg border border-blue-700">
                             <div className="text-2xl font-bold text-blue-600">
                               {metrics.solutionTime}s
                             </div>
                             <div className="text-sm text-blue-700">Quantum Time</div>
                           </div>
-                          <div className="bg-red-50 p-4 rounded-lg">
+                          <div className="bg-red-900/30 p-4 rounded-lg border border-red-700">
                             <div className="text-2xl font-bold text-red-600">
                               {metrics.classicalTime}s
                             </div>
                             <div className="text-sm text-red-700">Classical Estimate</div>
                           </div>
-                          <div className="bg-green-50 p-4 rounded-lg">
+                          <div className="bg-green-900/30 p-4 rounded-lg border border-green-700">
                             <div className="text-2xl font-bold text-green-600">
                               {metrics.quantumAdvantage}x
                             </div>
                             <div className="text-sm text-green-700">Speedup</div>
                           </div>
-                          <div className="bg-purple-50 p-4 rounded-lg">
+                          <div className="bg-purple-900/30 p-4 rounded-lg border border-purple-700">
                             <div className="text-2xl font-bold text-purple-600">
                               {Math.round(metrics.solutionQuality * 100)}%
                             </div>
@@ -981,13 +993,39 @@ const QuantumOptimizer = () => {
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      <div className="bg-gray-50 rounded-lg p-6">
-                        <h4 className="font-semibold mb-2">{selectedProblem.name}</h4>
+                      {/* Problem-Specific Visualizers - Before Solution */}
+                      {selectedProblem?.type === 'tsp' && currentTSPInstance && (
+                        <div className="mb-6">
+                          <TSPVisualizer
+                            instance={currentTSPInstance}
+                            solution={solution?.solution}
+                            isOptimizing={isOptimizing}
+                          />
+                        </div>
+                      )}
+                      
+                      {selectedProblem?.type === '3sat' && (
+                        <div className="mb-6">
+                          <ThreeSATDemo
+                            onSolve={(instance, assignment) => {
+                              setSolution({
+                                solution: assignment.map((val, idx) => val ? idx : -1).filter(x => x >= 0),
+                                satisfied: instance.isSatisfiable || false,
+                                iterations: 75
+                              });
+                            }}
+                            onProgress={setOptimizationProgress}
+                          />
+                        </div>
+                      )}
+                      
+                      <div className="bg-gray-800/50 rounded-lg p-6 border border-gray-700">
+                        <h4 className="font-semibold mb-2 text-gray-900">{selectedProblem.name}</h4>
                         <p className="text-gray-600 mb-4">{selectedProblem.description}</p>
                         
                         <div className="space-y-3">
                           <div>
-                            <h5 className="text-sm font-medium mb-1">Real-World Applications:</h5>
+                            <h5 className="text-sm font-medium mb-1 text-gray-900">Real-World Applications:</h5>
                             <ul className="text-sm text-gray-600 space-y-1">
                               {selectedProblem.realWorldApplications.map((app, index) => (
                                 <li key={index} className="flex items-center gap-2">

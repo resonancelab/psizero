@@ -1,6 +1,5 @@
-import PageLayout from "@/components/layout/PageLayout";
-import Section from "@/components/layout/Section";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { StandardPage } from "@/components/layout/StandardPage";
+import { StandardCard } from "@/components/ui/StandardCard";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Zap, Shield, Bug, Plus, ArrowUp } from "lucide-react";
@@ -100,13 +99,13 @@ const Changelog = () => {
   const getVersionBadge = (type: string) => {
     switch (type) {
       case "major":
-        return <Badge className="bg-api-secondary/10 text-api-secondary">Major Release</Badge>;
+        return { text: "Major Release", variant: "destructive" as const };
       case "feature":
-        return <Badge variant="secondary" className="bg-blue-500/10 text-blue-600">Feature Release</Badge>;
+        return { text: "Feature Release", variant: "secondary" as const };
       case "patch":
-        return <Badge variant="outline">Patch</Badge>;
+        return { text: "Patch", variant: "outline" as const };
       default:
-        return <Badge variant="secondary">Release</Badge>;
+        return { text: "Release", variant: "secondary" as const };
     }
   };
 
@@ -137,80 +136,61 @@ const Changelog = () => {
   };
 
   return (
-    <PageLayout>
-      <Section padding="lg">
-        <div className="max-w-4xl mx-auto">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-foreground mb-2">
-              Changelog
-            </h1>
-            <p className="text-muted-foreground">
-              Stay up to date with the latest API updates, improvements, and new features
-            </p>
-          </div>
-
-          <div className="space-y-8">
-            {releases.map((release, index) => (
-              <Card key={release.version}>
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <CardTitle className="text-xl">{release.version}</CardTitle>
-                      <p className="text-muted-foreground">{release.date}</p>
-                    </div>
-                    {getVersionBadge(release.type)}
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    {release.changes.map((change, changeIndex) => (
-                      <div key={changeIndex}>
-                        <div className="flex items-start gap-3">
-                          {getChangeIcon(change.type)}
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-1">
-                              <h4 className="font-medium">{change.title}</h4>
-                              {getChangeTypeBadge(change.type)}
-                            </div>
-                            <p className="text-muted-foreground text-sm">
-                              {change.description}
-                            </p>
-                          </div>
-                        </div>
-                        {changeIndex < release.changes.length - 1 && (
-                          <Separator className="my-4" />
-                        )}
+    <StandardPage
+      title="Changelog"
+      description="Stay up to date with the latest API updates, improvements, and new features"
+    >
+      <div className="space-y-8">
+        {releases.map((release, index) => (
+          <StandardCard
+            key={release.version}
+            title={release.version}
+            description={release.date}
+            badge={getVersionBadge(release.type)}
+          >
+            <div className="space-y-4">
+              {release.changes.map((change, changeIndex) => (
+                <div key={changeIndex}>
+                  <div className="flex items-start gap-3">
+                    {getChangeIcon(change.type)}
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <h4 className="font-medium">{change.title}</h4>
+                        {getChangeTypeBadge(change.type)}
                       </div>
-                    ))}
+                      <p className="text-muted-foreground text-sm">
+                        {change.description}
+                      </p>
+                    </div>
                   </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-
-          <div className="mt-12 text-center">
-            <Card>
-              <CardContent className="pt-6">
-                <h3 className="text-xl font-semibold mb-2">Want to stay updated?</h3>
-                <p className="text-muted-foreground mb-4">
-                  Subscribe to our newsletter to get notified about new releases and updates
-                </p>
-                <div className="flex max-w-md mx-auto gap-2">
-                  <input
-                    type="email"
-                    placeholder="Enter your email"
-                    className="flex-1 px-3 py-2 border border-border rounded-md"
-                  />
-                  <button className="px-4 py-2 bg-api-secondary text-white rounded-md hover:bg-api-secondary/90">
-                    Subscribe
-                  </button>
+                  {changeIndex < release.changes.length - 1 && (
+                    <Separator className="my-4" />
+                  )}
                 </div>
-              </CardContent>
-            </Card>
+              ))}
+            </div>
+          </StandardCard>
+        ))}
+      </div>
+
+      <div className="mt-12 text-center">
+        <StandardCard title="Want to stay updated?">
+          <p className="text-muted-foreground mb-4">
+            Subscribe to our newsletter to get notified about new releases and updates
+          </p>
+          <div className="flex max-w-md mx-auto gap-2">
+            <input
+              type="email"
+              placeholder="Enter your email"
+              className="flex-1 px-3 py-2 border border-border rounded-md"
+            />
+            <button className="px-4 py-2 bg-api-secondary text-white rounded-md hover:bg-api-secondary/90">
+              Subscribe
+            </button>
           </div>
-        </div>
-      </Section>
-    </PageLayout>
+        </StandardCard>
+      </div>
+    </StandardPage>
   );
 };
 

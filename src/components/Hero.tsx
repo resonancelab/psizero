@@ -68,7 +68,7 @@ const Hero = () => {
   ];
 
   return (
-    <Section background="gradient" className="relative overflow-hidden">
+    <div className="relative overflow-hidden bg-gradient-to-b from-blue-600 to-blue-800 -mx-4 sm:-mx-6 lg:-mx-8">
       {/* Animated Background Gradient */}
       <motion.div
         className="absolute inset-0 opacity-30 animate-gradient"
@@ -163,7 +163,7 @@ const Hero = () => {
         }}
       />
       
-      <div className="relative max-w-4xl mx-auto text-center">
+      <div className="relative max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
         <motion.div
           className="mb-6"
           initial={{ opacity: 0, y: -20 }}
@@ -273,7 +273,7 @@ const Hero = () => {
       </div>
       
       <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-background to-transparent" />
-    </Section>
+    </div>
   );
 };
 

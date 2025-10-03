@@ -1,15 +1,28 @@
 import { useState, useEffect } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
-import { X, Plus } from "lucide-react";
+import { z } from 'zod';
+import { BaseDialog } from "@/components/ui/BaseDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
+import { Badge } from "./ui/badge";
+import { X, Plus } from "lucide-react";
+import { Label } from "./ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
+import { Switch } from "./ui/switch";
+
+const endpointConfigSchema = z.object({
+  target_url: z.string().url().optional().or(z.literal('')),
+  target_method: z.string().default("GET"),
+  requires_auth: z.boolean().default(true),
+  auth_type: z.string().default("bearer"),
+  auth_header_name: z.string().default("Authorization"),
+  timeout_ms: z.number().default(30000),
+  rate_limit_per_minute: z.number().default(0),
+  cost_per_request: z.number().default(1),
+});
+
+type EndpointConfigFormData = z.infer<typeof endpointConfigSchema>;
 
 interface ApiEndpoint {
   id: string;
@@ -42,35 +55,11 @@ interface EndpointConfigDialogProps {
 
 const EndpointConfigDialog = ({ endpoint, isOpen, onClose, onSave }: EndpointConfigDialogProps) => {
   const { toast } = useToast();
-  const [loading, setLoading] = useState(false);
-  
-  const [config, setConfig] = useState({
-    target_url: "",
-    target_method: "GET",
-    requires_auth: true,
-    auth_type: "bearer",
-    auth_header_name: "Authorization",
-    timeout_ms: 30000,
-    rate_limit_per_minute: 0,
-    cost_per_request: 1,
-  });
-
   const [customConfigs, setCustomConfigs] = useState<ApiConfig[]>([]);
   const [newConfig, setNewConfig] = useState({ config_name: "", config_value: "", is_encrypted: false });
 
   useEffect(() => {
     if (endpoint && isOpen) {
-      setConfig({
-        target_url: endpoint.target_url || "",
-        target_method: endpoint.target_method || endpoint.method,
-        requires_auth: endpoint.requires_auth ?? true,
-        auth_type: endpoint.auth_type || "bearer",
-        auth_header_name: endpoint.auth_header_name || "Authorization",
-        timeout_ms: endpoint.timeout_ms || 30000,
-        rate_limit_per_minute: endpoint.rate_limit_per_minute || 0,
-        cost_per_request: endpoint.cost_per_request || 1,
-      });
-      
       loadCustomConfigs();
     }
   }, [endpoint, isOpen]);
@@ -91,26 +80,22 @@ const EndpointConfigDialog = ({ endpoint, isOpen, onClose, onSave }: EndpointCon
     setCustomConfigs(data || []);
   };
 
-  const handleSave = async () => {
+  const onSubmit = async (data: EndpointConfigFormData) => {
     if (!endpoint) return;
 
-    setLoading(true);
     try {
-      // Update endpoint configuration
       const { error: endpointError } = await supabase
         .from('api_endpoints')
-        .update(config)
+        .update(data)
         .eq('id', endpoint.id);
 
       if (endpointError) throw endpointError;
 
-      // Delete existing configs
       await supabase
         .from('api_target_configs')
         .delete()
         .eq('endpoint_id', endpoint.id);
 
-      // Insert new configs
       if (customConfigs.length > 0) {
         const configsToInsert = customConfigs.map(cfg => ({
           endpoint_id: endpoint.id,
@@ -138,49 +123,46 @@ const EndpointConfigDialog = ({ endpoint, isOpen, onClose, onSave }: EndpointCon
         description: "Failed to save endpoint configuration.",
         variant: "destructive",
       });
-    } finally {
-      setLoading(false);
     }
-  };
-
-  const addCustomConfig = () => {
-    if (newConfig.config_name && newConfig.config_value) {
-      setCustomConfigs([...customConfigs, { ...newConfig }]);
-      setNewConfig({ config_name: "", config_value: "", is_encrypted: false });
-    }
-  };
-
-  const removeCustomConfig = (index: number) => {
-    setCustomConfigs(customConfigs.filter((_, i) => i !== index));
   };
 
   if (!endpoint) return null;
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Configure Endpoint: {endpoint.path}</DialogTitle>
-        </DialogHeader>
-
-        <div className="space-y-6">
-          {/* Basic Configuration */}
+    <BaseDialog
+      open={isOpen}
+      onOpenChange={onClose}
+      title={`Configure Endpoint: ${endpoint.path}`}
+      schema={endpointConfigSchema}
+      defaultValues={{
+        target_url: endpoint.target_url || "",
+        target_method: endpoint.target_method || endpoint.method,
+        requires_auth: endpoint.requires_auth ?? true,
+        auth_type: endpoint.auth_type || "bearer",
+        auth_header_name: endpoint.auth_header_name || "Authorization",
+        timeout_ms: endpoint.timeout_ms || 30000,
+        rate_limit_per_minute: endpoint.rate_limit_per_minute || 0,
+        cost_per_request: endpoint.cost_per_request || 1,
+      }}
+      onSubmit={onSubmit}
+      submitText="Save Configuration"
+      size="lg"
+    >
+      {(form) => (
+        <>
           <div className="space-y-4">
             <h3 className="font-semibold">Target Configuration</h3>
-            
             <div>
               <Label htmlFor="target_url">Target URL</Label>
               <Input
                 id="target_url"
-                value={config.target_url}
-                onChange={(e) => setConfig({ ...config, target_url: e.target.value })}
+                {...form.register("target_url")}
                 placeholder="https://api.example.com/endpoint"
               />
             </div>
-
             <div>
               <Label htmlFor="target_method">Target Method</Label>
-              <Select value={config.target_method} onValueChange={(value) => setConfig({ ...config, target_method: value })}>
+              <Select onValueChange={(value) => form.setValue("target_method", value)} defaultValue={form.getValues("target_method")}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -193,48 +175,39 @@ const EndpointConfigDialog = ({ endpoint, isOpen, onClose, onSave }: EndpointCon
                 </SelectContent>
               </Select>
             </div>
-
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="timeout_ms">Timeout (ms)</Label>
                 <Input
                   id="timeout_ms"
                   type="number"
-                  value={config.timeout_ms}
-                  onChange={(e) => setConfig({ ...config, timeout_ms: parseInt(e.target.value) || 30000 })}
+                  {...form.register("timeout_ms")}
                 />
               </div>
-
               <div>
                 <Label htmlFor="cost_per_request">Cost per Request</Label>
                 <Input
                   id="cost_per_request"
                   type="number"
-                  value={config.cost_per_request}
-                  onChange={(e) => setConfig({ ...config, cost_per_request: parseInt(e.target.value) || 1 })}
+                  {...form.register("cost_per_request")}
                 />
               </div>
             </div>
           </div>
-
-          {/* Authentication Configuration */}
           <div className="space-y-4">
             <h3 className="font-semibold">Authentication</h3>
-            
             <div className="flex items-center space-x-2">
               <Switch
                 id="requires_auth"
-                checked={config.requires_auth}
-                onCheckedChange={(value) => setConfig({ ...config, requires_auth: value })}
+                {...form.register("requires_auth")}
               />
               <Label htmlFor="requires_auth">Requires Authentication</Label>
             </div>
-
-            {config.requires_auth && (
+            {form.watch("requires_auth") && (
               <>
                 <div>
                   <Label htmlFor="auth_type">Auth Type</Label>
-                  <Select value={config.auth_type} onValueChange={(value) => setConfig({ ...config, auth_type: value })}>
+                  <Select onValueChange={(value) => form.setValue("auth_type", value)} defaultValue={form.getValues("auth_type")}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -245,20 +218,16 @@ const EndpointConfigDialog = ({ endpoint, isOpen, onClose, onSave }: EndpointCon
                     </SelectContent>
                   </Select>
                 </div>
-
                 <div>
                   <Label htmlFor="auth_header_name">Auth Header Name</Label>
                   <Input
                     id="auth_header_name"
-                    value={config.auth_header_name}
-                    onChange={(e) => setConfig({ ...config, auth_header_name: e.target.value })}
+                    {...form.register("auth_header_name")}
                   />
                 </div>
               </>
             )}
           </div>
-
-          {/* Rate Limiting */}
           <div className="space-y-4">
             <h3 className="font-semibold">Rate Limiting</h3>
             <div>
@@ -266,19 +235,15 @@ const EndpointConfigDialog = ({ endpoint, isOpen, onClose, onSave }: EndpointCon
               <Input
                 id="rate_limit_per_minute"
                 type="number"
-                value={config.rate_limit_per_minute}
-                onChange={(e) => setConfig({ ...config, rate_limit_per_minute: parseInt(e.target.value) || 0 })}
+                {...form.register("rate_limit_per_minute")}
               />
             </div>
           </div>
-
-          {/* Custom Configuration */}
           <div className="space-y-4">
             <h3 className="font-semibold">Custom Configuration</h3>
             <p className="text-sm text-muted-foreground">
               Add custom headers or API keys needed for the target API. Use "header_" prefix for custom headers.
             </p>
-            
             <div className="space-y-2">
               {customConfigs.map((cfg, index) => (
                 <div key={index} className="flex items-center gap-2 p-2 border rounded">
@@ -290,14 +255,13 @@ const EndpointConfigDialog = ({ endpoint, isOpen, onClose, onSave }: EndpointCon
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => removeCustomConfig(index)}
+                    onClick={() => setCustomConfigs(customConfigs.filter((_, i) => i !== index))}
                   >
                     <X className="h-4 w-4" />
                   </Button>
                 </div>
               ))}
             </div>
-
             <div className="flex gap-2">
               <Input
                 placeholder="Config name (e.g., api_key, header_custom)"
@@ -311,30 +275,26 @@ const EndpointConfigDialog = ({ endpoint, isOpen, onClose, onSave }: EndpointCon
                 onChange={(e) => setNewConfig({ ...newConfig, config_value: e.target.value })}
               />
               <div className="flex items-center space-x-2">
-                <Switch
+                <Input
+                  type="checkbox"
                   checked={newConfig.is_encrypted}
-                  onCheckedChange={(value) => setNewConfig({ ...newConfig, is_encrypted: value })}
+                  onChange={(e) => setNewConfig({ ...newConfig, is_encrypted: e.target.checked })}
                 />
-                <Label className="text-xs">Encrypt</Label>
+                <label className="text-xs">Encrypt</label>
               </div>
-              <Button onClick={addCustomConfig} disabled={!newConfig.config_name || !newConfig.config_value}>
+              <Button onClick={() => {
+                if (newConfig.config_name && newConfig.config_value) {
+                  setCustomConfigs([...customConfigs, { ...newConfig }]);
+                  setNewConfig({ config_name: "", config_value: "", is_encrypted: false });
+                }
+              }} disabled={!newConfig.config_name || !newConfig.config_value}>
                 <Plus className="h-4 w-4" />
               </Button>
             </div>
           </div>
-
-          {/* Actions */}
-          <div className="flex justify-end gap-2 pt-4 border-t">
-            <Button variant="outline" onClick={onClose}>
-              Cancel
-            </Button>
-            <Button onClick={handleSave} disabled={loading}>
-              {loading ? "Saving..." : "Save Configuration"}
-            </Button>
-          </div>
-        </div>
-      </DialogContent>
-    </Dialog>
+        </>
+      )}
+    </BaseDialog>
   );
 };
 

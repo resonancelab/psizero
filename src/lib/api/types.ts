@@ -34,6 +34,16 @@ export interface ResonanceMetrics {
   resonanceStrength: number; // phase-lock strength [0,1]
 }
 
+// SRS-specific metrics structure (matches backend types.Metrics)
+export interface SRSMetrics {
+  entropy: number;
+  plateauDetected: boolean;
+  dominance?: number;
+  resonanceStrength?: number;
+  convergenceTime?: number;
+  iterations?: number;
+}
+
 // SRS Types
 export interface SRSProjector {
   type: 'clause' | 'equality' | 'inequality' | 'adjacency' | 'degree' | 'custom';
@@ -100,7 +110,7 @@ export interface SRSolution {
     assignment?: number[];
     indices?: number[];
   };
-  metrics: ResonanceMetrics;
+  metrics: SRSMetrics;
   telemetry: TelemetryPoint[];
 }
 

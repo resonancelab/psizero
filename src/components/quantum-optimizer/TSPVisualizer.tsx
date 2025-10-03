@@ -68,7 +68,8 @@ const TSPVisualizer: React.FC<TSPVisualizerProps> = ({
   // Calculate view bounds and initial scale
   const [viewState, setViewState] = useState<ViewState>(() => {
     const cities = instance.cities;
-    if (cities.length === 0) {
+    
+    if (!cities || cities.length === 0) {
       return {
         scale: 1,
         offsetX: 0,
@@ -184,7 +185,7 @@ const TSPVisualizer: React.FC<TSPVisualizerProps> = ({
             y1={transformY(city1.y)}
             x2={transformX(city2.x)}
             y2={transformY(city2.y)}
-            stroke="#cbd5e1"
+            stroke="#64748b"
             strokeWidth="1"
             opacity={opacity}
           />
@@ -274,7 +275,7 @@ const TSPVisualizer: React.FC<TSPVisualizerProps> = ({
               x={transformX(city.x)}
               y={transformY(city.y) - radius - 5}
               textAnchor="middle"
-              className="text-xs font-medium fill-gray-700 pointer-events-none"
+              className="text-xs font-medium fill-gray-100 pointer-events-none"
               opacity={isHovered || isSelected ? 1 : 0.7}
             >
               {city.name}
@@ -286,7 +287,7 @@ const TSPVisualizer: React.FC<TSPVisualizerProps> = ({
               x={transformX(city.x)}
               y={transformY(city.y) + radius + 15}
               textAnchor="middle"
-              className="text-xs fill-gray-600 pointer-events-none"
+              className="text-xs fill-gray-300 pointer-events-none"
             >
               {Math.round(instance.distanceMatrix[selectedCity][city.id])}
             </text>
@@ -303,7 +304,7 @@ const TSPVisualizer: React.FC<TSPVisualizerProps> = ({
   } : null;
 
   return (
-    <Card className={className}>
+    <Card className={`${className} bg-gray-800/50 border-gray-700`}>
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2">
@@ -315,7 +316,7 @@ const TSPVisualizer: React.FC<TSPVisualizerProps> = ({
               {instance.cities.length} cities
             </Badge>
             {tourStats && (
-              <Badge className="bg-blue-100 text-blue-800">
+              <Badge className="bg-blue-900/30 text-blue-400 border border-blue-700">
                 Distance: {Math.round(tourStats.distance)}
               </Badge>
             )}
@@ -394,7 +395,7 @@ const TSPVisualizer: React.FC<TSPVisualizerProps> = ({
         {/* Animation Speed Slider */}
         {solution && (
           <div className="flex items-center gap-4 mt-2">
-            <span className="text-sm text-gray-600">Speed:</span>
+            <span className="text-sm text-gray-300">Speed:</span>
             <Slider
               value={[viewSettings.animationSpeed]}
               onValueChange={([value]) => setViewSettings(prev => ({ ...prev, animationSpeed: value }))}
@@ -403,13 +404,13 @@ const TSPVisualizer: React.FC<TSPVisualizerProps> = ({
               step={0.5}
               className="w-24"
             />
-            <span className="text-xs text-gray-500">{viewSettings.animationSpeed}x</span>
+            <span className="text-xs text-gray-400">{viewSettings.animationSpeed}x</span>
           </div>
         )}
       </CardHeader>
       
       <CardContent>
-        <div className="relative bg-gray-50 rounded-lg overflow-hidden">
+        <div className="relative bg-gray-800 rounded-lg overflow-hidden border border-gray-600">
           <svg
             ref={svgRef}
             width="800"
@@ -420,9 +421,10 @@ const TSPVisualizer: React.FC<TSPVisualizerProps> = ({
             {/* Background grid */}
             <defs>
               <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e2e8f0" strokeWidth="1" opacity="0.5"/>
+                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#4b5563" strokeWidth="1" opacity="0.3"/>
               </pattern>
             </defs>
+            <rect width="100%" height="100%" fill="#374151" />
             <rect width="100%" height="100%" fill="url(#grid)" />
             
             {/* All connections */}
@@ -444,17 +446,17 @@ const TSPVisualizer: React.FC<TSPVisualizerProps> = ({
           
           {/* Info panel */}
           {(hoveredCity !== null || selectedCity !== null) && (
-            <div className="absolute top-4 right-4 bg-white p-3 rounded-lg shadow-lg border">
+            <div className="absolute top-4 right-4 bg-gray-800 p-3 rounded-lg shadow-lg border border-gray-600">
               {selectedCity !== null && (
                 <div className="space-y-1">
-                  <h4 className="font-semibold text-sm">
+                  <h4 className="font-semibold text-sm text-gray-100">
                     {instance.cities[selectedCity].name}
                   </h4>
-                  <p className="text-xs text-gray-600">
+                  <p className="text-xs text-gray-300">
                     Position: ({instance.cities[selectedCity].x}, {instance.cities[selectedCity].y})
                   </p>
                   {instance.cities[selectedCity].latitude && (
-                    <p className="text-xs text-gray-600">
+                    <p className="text-xs text-gray-300">
                       Coords: {instance.cities[selectedCity].latitude?.toFixed(2)}, {instance.cities[selectedCity].longitude?.toFixed(2)}
                     </p>
                   )}
@@ -462,7 +464,7 @@ const TSPVisualizer: React.FC<TSPVisualizerProps> = ({
               )}
               
               {hoveredCity !== null && hoveredCity !== selectedCity && (
-                <div className="text-xs text-gray-600">
+                <div className="text-xs text-gray-300">
                   Hover: {instance.cities[hoveredCity].name}
                 </div>
               )}
@@ -472,15 +474,15 @@ const TSPVisualizer: React.FC<TSPVisualizerProps> = ({
         
         {/* Statistics */}
         {tourStats && (
-          <div className="mt-4 p-3 bg-blue-50 rounded-lg">
-            <h4 className="font-semibold text-sm text-blue-900 mb-2">Tour Statistics</h4>
+          <div className="mt-4 p-3 bg-blue-900/20 rounded-lg border border-blue-700">
+            <h4 className="font-semibold text-sm text-blue-300 mb-2">Tour Statistics</h4>
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <span className="text-blue-700">Total Distance:</span>
+                <span className="text-blue-300">Total Distance:</span>
                 <span className="font-mono ml-2">{Math.round(tourStats.distance)}</span>
               </div>
               <div>
-                <span className="text-blue-700">Cities Visited:</span>
+                <span className="text-blue-300">Cities Visited:</span>
                 <span className="font-mono ml-2">{tourStats.cities}</span>
               </div>
             </div>

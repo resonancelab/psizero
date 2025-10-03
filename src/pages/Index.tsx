@@ -1,13 +1,15 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { StandardPage } from "@/components/layout/StandardPage";
 
 const Index = () => {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
+    <StandardPage
+      title="Welcome to Your Blank App"
+      description="Start building your amazing project here!"
+    >
       <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
+        {/* Add your content here */}
       </div>
-    </div>
+    </StandardPage>
   );
 };
 

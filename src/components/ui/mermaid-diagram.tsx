@@ -54,6 +54,15 @@ const MermaidDiagram: React.FC<MermaidDiagramProps> = ({
       mermaid.render(id, chart).then(({ svg }) => {
         if (elementRef.current) {
           elementRef.current.innerHTML = svg;
+          
+          // Apply centering styles to the SVG element
+          const svgElement = elementRef.current.querySelector('svg');
+          if (svgElement) {
+            svgElement.style.display = 'block';
+            svgElement.style.margin = '0 auto';
+            svgElement.style.maxWidth = '100%';
+            svgElement.style.height = 'auto';
+          }
         }
       }).catch((error) => {
         console.error('Mermaid rendering error:', error);
@@ -65,10 +74,16 @@ const MermaidDiagram: React.FC<MermaidDiagramProps> = ({
   }, [chart, id]);
 
   return (
-    <div 
-      ref={elementRef} 
+    <div
+      ref={elementRef}
       className={`mermaid-diagram ${className}`}
-      style={{ textAlign: 'center' }}
+      style={{
+        textAlign: 'center',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        width: '100%'
+      }}
     />
   );
 };

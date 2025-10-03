@@ -195,7 +195,7 @@ const SRS = () => {
                     Complete process flow from problem input to solution discovery using symbolic resonance
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="flex justify-center">
                   <MermaidDiagram
                     chart={`
                       flowchart TD
@@ -248,7 +248,7 @@ const SRS = () => {
                     <CardTitle>Resonance Evolution</CardTitle>
                     <CardDescription>State transitions in the symbolic entropy space</CardDescription>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="flex justify-center">
                     <MermaidDiagram
                       chart={`
                         stateDiagram-v2
@@ -294,7 +294,7 @@ const SRS = () => {
                     <CardTitle>3-SAT Solving Process</CardTitle>
                     <CardDescription>Specific workflow for Boolean satisfiability problems</CardDescription>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="flex justify-center">
                     <MermaidDiagram
                       chart={`
                         sequenceDiagram
@@ -507,24 +507,50 @@ const SRS = () => {
                           </CardHeader>
                           <CardContent>
                             <div className="space-y-2 text-sm">
-                              <div className="flex justify-between">
-                                <span>Entropy:</span>
-                                <span className="font-mono">{solution.metrics.entropy.toFixed(4)}</span>
-                              </div>
-                              <div className="flex justify-between">
-                                <span>Resonance Strength:</span>
-                                <span className="font-mono">{solution.metrics.resonanceStrength.toFixed(4)}</span>
-                              </div>
-                              <div className="flex justify-between">
-                                <span>Dominance:</span>
-                                <span className="font-mono">{solution.metrics.dominance.toFixed(4)}</span>
-                              </div>
-                              <div className="flex justify-between">
-                                <span>Plateau Detected:</span>
-                                <span className={solution.metrics.plateauDetected ? "text-green-600" : "text-muted-foreground"}>
-                                  {solution.metrics.plateauDetected ? "Yes" : "No"}
-                                </span>
-                              </div>
+                              {solution.metrics ? (
+                                <>
+                                  {solution.metrics.entropy !== undefined && (
+                                    <div className="flex justify-between">
+                                      <span>Entropy:</span>
+                                      <span className="font-mono">{solution.metrics.entropy.toFixed(4)}</span>
+                                    </div>
+                                  )}
+                                  {solution.metrics.resonanceStrength !== undefined && (
+                                    <div className="flex justify-between">
+                                      <span>Resonance Strength:</span>
+                                      <span className="font-mono">{solution.metrics.resonanceStrength.toFixed(4)}</span>
+                                    </div>
+                                  )}
+                                  {solution.metrics.dominance !== undefined && (
+                                    <div className="flex justify-between">
+                                      <span>Dominance:</span>
+                                      <span className="font-mono">{solution.metrics.dominance.toFixed(4)}</span>
+                                    </div>
+                                  )}
+                                  {solution.metrics.plateauDetected !== undefined && (
+                                    <div className="flex justify-between">
+                                      <span>Plateau Detected:</span>
+                                      <span className={solution.metrics.plateauDetected ? "text-green-600" : "text-muted-foreground"}>
+                                        {solution.metrics.plateauDetected ? "Yes" : "No"}
+                                      </span>
+                                    </div>
+                                  )}
+                                  {solution.metrics.iterations !== undefined && (
+                                    <div className="flex justify-between">
+                                      <span>Iterations:</span>
+                                      <span className="font-mono">{solution.metrics.iterations}</span>
+                                    </div>
+                                  )}
+                                  {solution.metrics.convergenceTime !== undefined && (
+                                    <div className="flex justify-between">
+                                      <span>Convergence Time:</span>
+                                      <span className="font-mono">{solution.metrics.convergenceTime.toFixed(3)}s</span>
+                                    </div>
+                                  )}
+                                </>
+                              ) : (
+                                <p className="text-muted-foreground">No metrics available.</p>
+                              )}
                             </div>
                           </CardContent>
                         </Card>
@@ -645,9 +671,11 @@ const SRS = () => {
                           <li>(¬x₁ ∨ x₂ ∨ ¬x₃)</li>
                         </ul>
                       </div>
-                      <Button size="sm" className="w-full">
-                        Try in Playground
-                        <ArrowRight className="ml-2 h-4 w-4" />
+                      <Button size="sm" className="w-full" asChild>
+                        <Link to="/playground?api=srs&example=3sat">
+                          Try in Playground
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
                       </Button>
                     </div>
                   </CardContent>
@@ -666,9 +694,11 @@ const SRS = () => {
                         <p className="text-sm text-muted-foreground">Target: 9</p>
                         <p className="text-sm text-green-600 mt-2">Solution: [7, 2] = 9</p>
                       </div>
-                      <Button size="sm" className="w-full">
-                        Try in Playground
-                        <ArrowRight className="ml-2 h-4 w-4" />
+                      <Button size="sm" className="w-full" asChild>
+                        <Link to="/playground?api=srs&example=subset-sum">
+                          Try in Playground
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
                       </Button>
                     </div>
                   </CardContent>

@@ -1,10 +1,9 @@
-import PageLayout from "@/components/layout/PageLayout";
-import Section from "@/components/layout/Section";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { StandardPage } from "@/components/layout/StandardPage";
+import { StandardCard } from "@/components/ui/StandardCard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Copy, ExternalLink, Brain, Atom, Sparkles, Globe, Eye, Hexagon, Gauge } from "lucide-react";
+import { Copy, ExternalLink, Brain, Atom, Sparkles, Globe, Eye, Hexagon, Gauge, LucideIcon } from "lucide-react";
 import CodeBlock from "@/components/ui/code-block";
 
 const Examples = () => {
@@ -15,7 +14,13 @@ const Examples = () => {
     { id: "curl", name: "cURL", icon: "🌐" }
   ];
 
-  const apiExamples = {
+  const apiExamples: Record<string, {
+    name: string;
+    icon: LucideIcon;
+    color: string;
+    javascript: Record<string, string>;
+    python: Record<string, string>;
+  }> = {
     srs: {
       name: "Symbolic Resonance Solver",
       icon: Brain,
@@ -561,7 +566,7 @@ plt.show()`
     }
   };
 
-  const curlExamples = {
+  const curlExamples: Record<string, string> = {
     srs: `# SRS: Solve 3-SAT Problem
 curl -X POST "https://api.psizero.dev/v1/srs/solve" \\
   -H "Authorization: Bearer your-api-key" \\
@@ -631,7 +636,7 @@ curl -X POST "https://api.psizero.dev/v1/unified/gravity/compute" \\
   }'`
   };
 
-  const goExamples = {
+  const goExamples: Record<string, string> = {
     srs: `package main
 
 import (
@@ -719,202 +724,158 @@ func simulateHQE(apiKey string, primes []int) error {
   };
 
   return (
-    <PageLayout>
-      <Section padding="lg">
-        <div className="max-w-6xl mx-auto">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-foreground mb-2">
-              API Code Examples
-            </h1>
-            <p className="text-muted-foreground">
-              Comprehensive implementation guides and working examples for all 9 Ψ0 Platform APIs
-            </p>
-          </div>
+    <StandardPage
+      title="API Code Examples"
+      description="Comprehensive implementation guides and working examples for all 9 Ψ0 Platform APIs"
+    >
+      <Tabs defaultValue="javascript" className="space-y-8">
+        <TabsList className="grid grid-cols-4 w-full">
+          {languages.map((lang) => (
+            <TabsTrigger key={lang.id} value={lang.id} className="flex items-center gap-2">
+              <span>{lang.icon}</span>
+              <span className="hidden sm:inline">{lang.name}</span>
+            </TabsTrigger>
+          ))}
+        </TabsList>
 
-          <Tabs defaultValue="javascript" className="space-y-8">
-            <TabsList className="grid grid-cols-4 w-full">
-              {languages.map((lang) => (
-                <TabsTrigger key={lang.id} value={lang.id} className="flex items-center gap-2">
-                  <span>{lang.icon}</span>
-                  <span className="hidden sm:inline">{lang.name}</span>
-                </TabsTrigger>
+        <TabsContent value="javascript" className="space-y-8">
+          {Object.entries(apiExamples).map(([apiKey, api]) => (
+            <StandardCard
+              key={apiKey}
+              title={api.name}
+              icon={api.icon}
+              badge={{ text: "JavaScript", variant: "secondary" }}
+              actions={
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm">
+                    <Copy className="h-4 w-4" />
+                  </Button>
+                  <Button variant="outline" size="sm">
+                    <ExternalLink className="h-4 w-4" />
+                  </Button>
+                </div>
+              }
+            >
+              {Object.entries(api.javascript).map(([exampleKey, code]) => (
+                <div key={exampleKey}>
+                  <h4 className="font-semibold mb-3 capitalize">{exampleKey.replace(/([A-Z])/g, ' $1')}</h4>
+                  <CodeBlock
+                    language="javascript"
+                    code={code}
+                  />
+                </div>
               ))}
-            </TabsList>
+            </StandardCard>
+          ))}
+        </TabsContent>
 
-            {/* JavaScript Examples */}
-            <TabsContent value="javascript" className="space-y-8">
-              {Object.entries(apiExamples).map(([apiKey, api]) => (
-                <Card key={apiKey} className="overflow-hidden">
-                  <CardHeader>
-                    <div className="flex items-center justify-between">
-                      <CardTitle className="flex items-center gap-3">
-                        <div className={`p-2 rounded-lg bg-${api.color}-100`}>
-                          <api.icon className={`h-5 w-5 text-${api.color}-600`} />
-                        </div>
-                        {api.name}
-                        <Badge variant="secondary">JavaScript</Badge>
-                      </CardTitle>
-                      <div className="flex gap-2">
-                        <Button variant="outline" size="sm">
-                          <Copy className="h-4 w-4" />
-                        </Button>
-                        <Button variant="outline" size="sm">
-                          <ExternalLink className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-6">
-                    {Object.entries(api.javascript).map(([exampleKey, code]) => (
-                      <div key={exampleKey}>
-                        <h4 className="font-semibold mb-3 capitalize">{exampleKey.replace(/([A-Z])/g, ' $1')}</h4>
-                        <CodeBlock
-                          language="javascript"
-                          code={code}
-                        />
-                      </div>
-                    ))}
-                  </CardContent>
-                </Card>
+        <TabsContent value="python" className="space-y-8">
+          {Object.entries(apiExamples).map(([apiKey, api]) => (
+            <StandardCard
+              key={apiKey}
+              title={api.name}
+              icon={api.icon}
+              badge={{ text: "Python", variant: "secondary" }}
+              actions={
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm">
+                    <Copy className="h-4 w-4" />
+                  </Button>
+                  <Button variant="outline" size="sm">
+                    <ExternalLink className="h-4 w-4" />
+                  </Button>
+                </div>
+              }
+            >
+              {Object.entries(api.python || {}).map(([exampleKey, code]) => (
+                <div key={exampleKey}>
+                  <h4 className="font-semibold mb-3 capitalize">{exampleKey.replace(/([A-Z])/g, ' $1')}</h4>
+                  <CodeBlock
+                    language="python"
+                    code={code}
+                  />
+                </div>
               ))}
-            </TabsContent>
+            </StandardCard>
+          ))}
+        </TabsContent>
 
-            {/* Python Examples */}
-            <TabsContent value="python" className="space-y-8">
-              {Object.entries(apiExamples).map(([apiKey, api]) => (
-                <Card key={apiKey} className="overflow-hidden">
-                  <CardHeader>
-                    <div className="flex items-center justify-between">
-                      <CardTitle className="flex items-center gap-3">
-                        <div className={`p-2 rounded-lg bg-${api.color}-100`}>
-                          <api.icon className={`h-5 w-5 text-${api.color}-600`} />
-                        </div>
-                        {api.name}
-                        <Badge variant="secondary">Python</Badge>
-                      </CardTitle>
-                      <div className="flex gap-2">
-                        <Button variant="outline" size="sm">
-                          <Copy className="h-4 w-4" />
-                        </Button>
-                        <Button variant="outline" size="sm">
-                          <ExternalLink className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-6">
-                    {Object.entries(api.python || {}).map(([exampleKey, code]) => (
-                      <div key={exampleKey}>
-                        <h4 className="font-semibold mb-3 capitalize">{exampleKey.replace(/([A-Z])/g, ' $1')}</h4>
-                        <CodeBlock
-                          language="python"
-                          code={code}
-                        />
-                      </div>
-                    ))}
-                  </CardContent>
-                </Card>
-              ))}
-            </TabsContent>
+        <TabsContent value="go" className="space-y-8">
+          {Object.entries(goExamples).map(([apiKey, code]) => {
+            const api = apiExamples[apiKey];
+            return (
+              <StandardCard
+                key={apiKey}
+                title={api.name}
+                icon={api.icon}
+                badge={{ text: "Go", variant: "secondary" }}
+                actions={
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm">
+                      <Copy className="h-4 w-4" />
+                    </Button>
+                    <Button variant="outline" size="sm">
+                      <ExternalLink className="h-4 w-4" />
+                    </Button>
+                  </div>
+                }
+              >
+                <CodeBlock
+                  language="go"
+                  code={code}
+                />
+              </StandardCard>
+            );
+          })}
+        </TabsContent>
 
-            {/* Go Examples */}
-            <TabsContent value="go" className="space-y-8">
-              {Object.entries(goExamples).map(([apiKey, code]) => {
-                const api = apiExamples[apiKey];
-                return (
-                  <Card key={apiKey} className="overflow-hidden">
-                    <CardHeader>
-                      <div className="flex items-center justify-between">
-                        <CardTitle className="flex items-center gap-3">
-                          <div className={`p-2 rounded-lg bg-${api.color}-100`}>
-                            <api.icon className={`h-5 w-5 text-${api.color}-600`} />
-                          </div>
-                          {api.name}
-                          <Badge variant="secondary">Go</Badge>
-                        </CardTitle>
-                        <div className="flex gap-2">
-                          <Button variant="outline" size="sm">
-                            <Copy className="h-4 w-4" />
-                          </Button>
-                          <Button variant="outline" size="sm">
-                            <ExternalLink className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <CodeBlock
-                        language="go"
-                        code={code}
-                      />
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </TabsContent>
+        <TabsContent value="curl" className="space-y-8">
+          {Object.entries(curlExamples).map(([apiKey, code]) => {
+            const api = apiExamples[apiKey];
+            return (
+              <StandardCard
+                key={apiKey}
+                title={api.name}
+                icon={api.icon}
+                badge={{ text: "cURL", variant: "secondary" }}
+                actions={
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm">
+                      <Copy className="h-4 w-4" />
+                    </Button>
+                    <Button variant="outline" size="sm">
+                      <ExternalLink className="h-4 w-4" />
+                    </Button>
+                  </div>
+                }
+              >
+                <CodeBlock
+                  language="bash"
+                  code={code}
+                />
+              </StandardCard>
+            );
+          })}
+        </TabsContent>
+      </Tabs>
 
-            {/* cURL Examples */}
-            <TabsContent value="curl" className="space-y-8">
-              {Object.entries(curlExamples).map(([apiKey, code]) => {
-                const api = apiExamples[apiKey];
-                return (
-                  <Card key={apiKey} className="overflow-hidden">
-                    <CardHeader>
-                      <div className="flex items-center justify-between">
-                        <CardTitle className="flex items-center gap-3">
-                          <div className={`p-2 rounded-lg bg-${api.color}-100`}>
-                            <api.icon className={`h-5 w-5 text-${api.color}-600`} />
-                          </div>
-                          {api.name}
-                          <Badge variant="secondary">cURL</Badge>
-                        </CardTitle>
-                        <div className="flex gap-2">
-                          <Button variant="outline" size="sm">
-                            <Copy className="h-4 w-4" />
-                          </Button>
-                          <Button variant="outline" size="sm">
-                            <ExternalLink className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <CodeBlock
-                        language="bash"
-                        code={code}
-                      />
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </TabsContent>
-          </Tabs>
-
-          {/* Getting Started Section */}
-          <Card className="mt-8">
-            <CardHeader>
-              <CardTitle>Ready to Start Building?</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground mb-4">
-                Explore our quantum and resonance APIs with comprehensive examples, interactive playground, and detailed documentation.
-              </p>
-              <div className="flex gap-3">
-                <Button variant="outline">
-                  View API Documentation
-                </Button>
-                <Button variant="outline">
-                  Try Interactive Playground
-                </Button>
-                <Button>
-                  Get API Keys
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+      <StandardCard title="Ready to Start Building?">
+        <p className="text-muted-foreground mb-4">
+          Explore our quantum and resonance APIs with comprehensive examples, interactive playground, and detailed documentation.
+        </p>
+        <div className="flex gap-3">
+          <Button variant="outline">
+            View API Documentation
+          </Button>
+          <Button variant="outline">
+            Try Interactive Playground
+          </Button>
+          <Button>
+            Get API Keys
+          </Button>
         </div>
-      </Section>
-    </PageLayout>
+      </StandardCard>
+    </StandardPage>
   );
 };
 

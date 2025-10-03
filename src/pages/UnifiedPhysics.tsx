@@ -189,7 +189,7 @@ const UnifiedPhysics = () => {
                     Complete process for computing emergent gravitational effects from observer-entropy dynamics
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="flex justify-center">
                   <MermaidDiagram
                     chart={`
                       graph TD
@@ -262,7 +262,7 @@ const UnifiedPhysics = () => {
                     <CardTitle>Observer-Entropy Coupling Mechanism</CardTitle>
                     <CardDescription>How conscious observation generates gravitational effects</CardDescription>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="flex justify-center">
                     <MermaidDiagram
                       chart={`
                         sequenceDiagram
@@ -301,7 +301,7 @@ const UnifiedPhysics = () => {
                     <CardTitle>Gravitational Constant Evolution</CardTitle>
                     <CardDescription>How G_eff changes with observer-entropy dynamics</CardDescription>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="flex justify-center">
                     <MermaidDiagram
                       chart={`
                         flowchart TB
@@ -633,9 +633,11 @@ const UnifiedPhysics = () => {
                         <p className="text-sm text-muted-foreground mb-2">Gradient: 0.001 bits/m³</p>
                         <p className="text-sm text-muted-foreground">Expected: Minimal deviation from G₀</p>
                       </div>
-                      <Button size="sm" className="w-full">
-                        Try in Playground
-                        <ArrowRight className="ml-2 h-4 w-4" />
+                      <Button size="sm" className="w-full" asChild>
+                        <Link to="/playground?api=unified&example=laboratory">
+                          Try in Playground
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
                       </Button>
                     </div>
                   </CardContent>
@@ -654,9 +656,11 @@ const UnifiedPhysics = () => {
                         <p className="text-sm text-muted-foreground mb-2">Near black hole: High density</p>
                         <p className="text-sm text-muted-foreground">Expected: Significant G enhancement</p>
                       </div>
-                      <Button size="sm" className="w-full">
-                        Try in Playground
-                        <ArrowRight className="ml-2 h-4 w-4" />
+                      <Button size="sm" className="w-full" asChild>
+                        <Link to="/playground?api=unified&example=astrophysical">
+                          Try in Playground
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
                       </Button>
                     </div>
                   </CardContent>
@@ -675,9 +679,11 @@ const UnifiedPhysics = () => {
                         <p className="text-sm text-muted-foreground mb-2">Controlled entropy environments</p>
                         <p className="text-sm text-muted-foreground">Expected: Observer-gravity correlation</p>
                       </div>
-                      <Button size="sm" className="w-full">
-                        Try in Playground
-                        <ArrowRight className="ml-2 h-4 w-4" />
+                      <Button size="sm" className="w-full" asChild>
+                        <Link to="/playground?api=unified&example=consciousness">
+                          Try in Playground
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
                       </Button>
                     </div>
                   </CardContent>
@@ -696,9 +702,11 @@ const UnifiedPhysics = () => {
                         <p className="text-sm text-muted-foreground mb-2">Controlled observer coupling</p>
                         <p className="text-sm text-muted-foreground">Expected: Gravity modification</p>
                       </div>
-                      <Button size="sm" className="w-full">
-                        Try in Playground
-                        <ArrowRight className="ml-2 h-4 w-4" />
+                      <Button size="sm" className="w-full" asChild>
+                        <Link to="/playground?api=unified&example=propulsion">
+                          Try in Playground
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
                       </Button>
                     </div>
                   </CardContent>
@@ -789,25 +797,6 @@ const UnifiedPhysics = () => {
               </Button>
             </div>
           </div>
-        </div>
-
-        {/* Interactive Visualization */}
-        <div className="mb-12">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Atom className="h-5 w-5 text-blue-500" />
-                Interactive Unified Physics Demonstration
-              </CardTitle>
-              <p className="text-sm text-muted-foreground">
-                Experience emergent gravity computation through observer-entropy coupling dynamics. Watch how quantum observers
-                influence gravitational field strength and witness the evolution of the gravitational constant in real-time.
-              </p>
-            </CardHeader>
-            <CardContent>
-              <UnifiedPhysicsVisualization />
-            </CardContent>
-          </Card>
         </div>
       </Section>
     </PageLayout>
