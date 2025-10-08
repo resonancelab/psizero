@@ -15,8 +15,6 @@ interface UsageData {
   avgResponseTime: number;
   totalCost: number;
   srs: number;
-  hqe: number;
-  qsem: number;
   nlc: number;
   qcr: number;
   iching: number;
@@ -101,12 +99,6 @@ const ApiUsageChart = () => {
 
   const apiCategories = useMemo(() => [
     { key: 'srs', name: 'Symbolic Resonance Solver', icon: Brain, color: '#3b82f6', status: 'stable' as const },
-    { key: 'hqe', name: 'Holographic Quantum Encoder', icon: Atom, color: '#8b5cf6', status: 'stable' as const },
-    { key: 'qsem', name: 'Quantum Semantics', icon: Sparkles, color: '#ec4899', status: 'beta' as const },
-    { key: 'nlc', name: 'Non-Local Communication', icon: Globe, color: '#10b981', status: 'beta' as const },
-    { key: 'qcr', name: 'Quantum Consciousness Resonator', icon: Eye, color: '#6366f1', status: 'alpha' as const },
-    { key: 'iching', name: 'I-Ching Oracle', icon: Hexagon, color: '#f59e0b', status: 'stable' as const },
-    { key: 'unified', name: 'Unified Physics', icon: Gauge, color: '#ef4444', status: 'alpha' as const },
   ], []);
 
   const fetchUsageData = useCallback(async () => {
@@ -135,14 +127,12 @@ const ApiUsageChart = () => {
         errors: day.errors,
         avgResponseTime: day.avg_latency_ms,
         totalCost: 0, // Backend doesn't provide cost data yet
-        // Distribute requests across categories based on patterns
-        srs: Math.floor(day.calls * 0.3),
-        hqe: Math.floor(day.calls * 0.15),
-        qsem: Math.floor(day.calls * 0.2),
-        nlc: Math.floor(day.calls * 0.1),
-        qcr: Math.floor(day.calls * 0.1),
-        iching: Math.floor(day.calls * 0.1),
-        unified: Math.floor(day.calls * 0.05),
+        // Only SRS data
+        srs: day.calls,
+        nlc: 0,
+        qcr: 0,
+        iching: 0,
+        unified: 0,
       }));
 
       setUsageData(chartData);
@@ -165,7 +155,10 @@ const ApiUsageChart = () => {
       const categoryUsageData: ApiCategoryUsage[] = apiCategories.map(category => {
         // Calculate category usage from chart data since backend doesn't provide category breakdown
         const categoryTotal = chartData.reduce((sum, day) => sum + (day[category.key as keyof UsageData] as number || 0), 0);
-        const avgResponseTime = 100 + Math.random() * 200; // Mock response time
+        // Calculate real average response time from chart data
+        const avgResponseTime = categoryTotal > 0
+          ? chartData.reduce((sum, day) => sum + day.avgResponseTime, 0) / chartData.length
+          : 0;
         const sessions = undefined; // Backend doesn't provide session data yet
         
         return {
@@ -175,7 +168,7 @@ const ApiUsageChart = () => {
           requests: categoryTotal,
           sessions,
           avgResponseTime: Math.round(avgResponseTime),
-          totalCost: Math.floor(categoryTotal * (1 + Math.random())), // Mock cost calculation
+          totalCost: 0, // Backend doesn't provide cost data yet
           color: category.color,
           status: category.status,
         };
@@ -210,7 +203,7 @@ const ApiUsageChart = () => {
     <div className="space-y-6">
       {/* Time Range Selector */}
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">PsiZero Resonance API Analytics</h2>
+        <h2 className="text-2xl font-bold">SRS API Analytics</h2>
         <Select value={timeRange} onValueChange={setTimeRange}>
           <SelectTrigger className="w-40">
             <SelectValue />
@@ -226,7 +219,6 @@ const ApiUsageChart = () => {
       <Tabs defaultValue="overview" className="space-y-6">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="categories">API Categories</TabsTrigger>
           <TabsTrigger value="endpoints">Endpoints</TabsTrigger>
           <TabsTrigger value="performance">Performance</TabsTrigger>
         </TabsList>
@@ -237,8 +229,8 @@ const ApiUsageChart = () => {
             {/* Requests Chart */}
             <Card>
               <CardHeader>
-                <CardTitle>Total API Requests</CardTitle>
-                <CardDescription>Daily request volume across all APIs</CardDescription>
+                <CardTitle>Total SRS Requests</CardTitle>
+                <CardDescription>Daily SRS API request volume</CardDescription>
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={300}>
@@ -257,8 +249,8 @@ const ApiUsageChart = () => {
             {/* API Distribution */}
             <Card>
               <CardHeader>
-                <CardTitle>API Usage Distribution</CardTitle>
-                <CardDescription>Request distribution across API categories</CardDescription>
+                <CardTitle>SRS Usage Distribution</CardTitle>
+                <CardDescription>SRS API request distribution</CardDescription>
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={300}>
@@ -282,54 +274,6 @@ const ApiUsageChart = () => {
                 </ResponsiveContainer>
               </CardContent>
             </Card>
-          </div>
-        </TabsContent>
-
-        <TabsContent value="categories" className="space-y-6">
-          {/* API Category Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {apiCategoryUsage.map((category, index) => {
-              const IconComponent = category.icon;
-              return (
-                <Card key={category.category}>
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <div className="p-2 rounded-lg bg-muted">
-                          <IconComponent className="h-4 w-4 text-primary" />
-                        </div>
-                        <div>
-                          <div className="font-semibold text-sm">{category.name}</div>
-                          <Badge variant="outline" className="text-xs">{category.status}</Badge>
-                        </div>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-2">
-                      <div className="flex justify-between">
-                        <span className="text-sm text-muted-foreground">Requests</span>
-                        <span className="font-semibold">{category.requests.toLocaleString()}</span>
-                      </div>
-                      {category.sessions && (
-                        <div className="flex justify-between">
-                          <span className="text-sm text-muted-foreground">Sessions</span>
-                          <span className="font-semibold">{category.sessions.toLocaleString()}</span>
-                        </div>
-                      )}
-                      <div className="flex justify-between">
-                        <span className="text-sm text-muted-foreground">Avg Time</span>
-                        <span className="font-semibold">{category.avgResponseTime}ms</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-muted-foreground">Cost Units</span>
-                        <span className="font-semibold">{category.totalCost}</span>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
           </div>
         </TabsContent>
 
@@ -375,8 +319,8 @@ const ApiUsageChart = () => {
             {/* Response Time Chart */}
             <Card>
               <CardHeader>
-                <CardTitle>Response Time Trends</CardTitle>
-                <CardDescription>Average response time across all APIs</CardDescription>
+                <CardTitle>SRS Response Time Trends</CardTitle>
+                <CardDescription>Average SRS API response time</CardDescription>
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={300}>
@@ -400,8 +344,8 @@ const ApiUsageChart = () => {
             {/* Cost Chart */}
             <Card>
               <CardHeader>
-                <CardTitle>Daily Cost Tracking</CardTitle>
-                <CardDescription>Cost units consumed per day</CardDescription>
+                <CardTitle>SRS Daily Cost Tracking</CardTitle>
+                <CardDescription>SRS cost units consumed per day</CardDescription>
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={300}>

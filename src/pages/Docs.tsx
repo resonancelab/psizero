@@ -1,6 +1,7 @@
 import { StandardPage } from "@/components/layout/StandardPage";
 import ApiReference from "@/components/ApiReference";
 import ApiProxyDocumentation from "@/components/ApiProxyDocumentation";
+import ProblemDataFormatDocs from "@/components/ProblemDataFormatDocs";
 
 const Docs = () => {
   return (
@@ -11,6 +12,9 @@ const Docs = () => {
       <ApiReference />
       <div className="border-t pt-16 mt-16">
         <ApiProxyDocumentation />
+      </div>
+      <div className="border-t pt-16 mt-16">
+        <ProblemDataFormatDocs />
       </div>
     </StandardPage>
   );

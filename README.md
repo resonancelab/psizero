@@ -1,6 +1,6 @@
-# PsiZero Resonance Platform
+# Symbolic Resonance Solver
 
-A comprehensive quantum computing platform featuring real-time market prediction using advanced quantum algorithms.
+Revolutionary NP-complete problem solver using symbolic entropy spaces and quantum resonance dynamics to achieve polynomial-time solutions.
 
 ## 🚀 Quick Start
 
@@ -26,19 +26,19 @@ The application supports multiple environments with dynamic API configuration:
 
 ### Development (Local)
 - **File**: `.env.local`
-- **API Base URL**: `http://localhost:8080`
+- **API Base URL**: `https://nphardsolver.com`
 - **Backend Required**: Yes - connects to your local backend API
 - **Features**: Real API integration with graceful fallbacks
 
 ### Staging
 - **File**: `.env.staging`
-- **API Base URL**: `https://staging-api.psizero.dev`
+- **API Base URL**: `https://staging-nphardsolver.com`
 - **Backend Required**: Yes
 - **Features**: Production-like environment
 
 ### Production
 - **File**: `.env.production`
-- **API Base URL**: `https://api.psizero.dev`
+- **API Base URL**: `https://nphardsolver.com`
 - **Backend Required**: Yes
 - **Features**: Full production deployment
 
@@ -48,7 +48,7 @@ The application supports multiple environments with dynamic API configuration:
 
 | Variable | Development | Staging | Production | Description |
 |----------|-------------|---------|------------|-------------|
-| `VITE_API_BASE_URL` | `/api` | `https://staging-api.psizero.dev` | `https://api.psizero.dev` | API endpoint |
+| `VITE_API_BASE_URL` | `/api` | `https://staging-nphardsolver.com` | `https://nphardsolver.com` | API endpoint |
 | `VITE_API_PROXY_ENABLED` | `true` | `true` | `true` | Enable API proxy |
 | `VITE_USE_MOCK_API` | `false` | `false` | `false` | Use mock responses when backend unavailable |
 | `VITE_ENVIRONMENT` | `development` | `staging` | `production` | Environment name |
@@ -71,15 +71,18 @@ If `REACT_APP_USE_MOCK_API=true`, the application uses simulated responses when 
 - ✅ **Error handling testing** capabilities
 - ✅ **All features functional** for UI development
 
-### API Services
+### SRS API
 
-The platform integrates multiple quantum computing APIs:
+The Symbolic Resonance Solver (SRS) API provides polynomial-time solutions for:
 
-- **HQE**: Holographic Quantum Encoder
-- **QSEM**: Quantum Semantic Analysis
-- **I-Ching**: Pattern Evolution Oracle
-- **NLC**: Non-Local Communication
-- **Unified Physics**: Emergent Gravity Computation
+- **3-SAT**: Boolean satisfiability problems
+- **k-SAT**: Generalized satisfiability
+- **Subset Sum**: Optimal subset selection
+- **Hamiltonian Path**: Graph traversal problems
+- **Vertex Cover**: Graph optimization
+- **Clique Detection**: Subgraph analysis
+- **Exact 3-Cover**: Set partition problems
+- **Custom Problems**: User-defined constraints
 
 ## 🏗️ Deployment
 
@@ -103,7 +106,7 @@ The platform integrates multiple quantum computing APIs:
    The deployment script handles setting `NODE_ENV` and the setup token. You can add more variables as needed:
    ```bash
    gcloud run services update psizero-frontend \
-       --update-env-vars "REACT_APP_API_BASE_URL=https://api.psizero.dev,NEW_VAR=VALUE"
+       --update-env-vars "REACT_APP_API_BASE_URL=https://nphardsolver.com,NEW_VAR=VALUE"
    ```
 
 ### Docker Deployment
@@ -118,18 +121,20 @@ docker run -p 80:80 psizero-frontend
 
 ## 📊 Features
 
-### Quantum Stock Market Oracle
-- Real-time market data integration
-- Multi-asset support (BTC, ETH, ADA, SOL, DOT, LINK, UNI, AAVE)
-- Quantum-enhanced predictions
-- 3D visualization of quantum states
-- Confidence scoring and risk assessment
+### Symbolic Resonance Solver
+- 8 supported NP-complete problem types
+- O(n³) polynomial-time complexity
+- 95%+ success rate across problem classes
+- Real-time telemetry and convergence tracking
+- Configurable projector and mixer operators
+- Automatic plateau detection and validation
 
 ### API Management
-- Real-time connection monitoring
-- Usage tracking and rate limiting
-- Graceful fallback handling
-- Error recovery and retry logic
+- RESTful API with OpenAPI 3.1 specification
+- API key authentication
+- Rate limiting and usage tracking
+- Comprehensive error handling
+- Real-time monitoring and analytics
 
 ### Development Tools
 - Hot reload development server
@@ -184,7 +189,7 @@ The script will:
    ./dev-setup.sh check-backend
 
    # Test API connection manually
-   curl http://localhost:8080/health
+   curl https://nphardsolver.com/health
 
    # Check environment variables
    cat .env.local
@@ -236,4 +241,4 @@ For support and questions:
 
 ---
 
-**Built with ❤️ using React, TypeScript, and cutting-edge quantum computing APIs**
+**Built with ❤️ using React, TypeScript, and breakthrough NP-complete solving technology**

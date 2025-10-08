@@ -33,7 +33,7 @@ log_error() {
 check_backend() {
     log_info "Checking if backend API is running on localhost:8080..."
 
-    if curl -s http://localhost:8080/health > /dev/null 2>&1; then
+    if curl -s https://nphardsolver.com/health > /dev/null 2>&1; then
         log_success "Backend API is running and healthy"
         return 0
     else

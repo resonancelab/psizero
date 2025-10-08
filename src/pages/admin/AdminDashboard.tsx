@@ -4,10 +4,11 @@ import { Badge } from "@/components/ui/badge";
 import { useAdminUsers } from "@/hooks/useAdminUsers";
 import { usePricingPlans } from "@/hooks/usePricingPlans";
 import { useApiEndpoints } from "@/hooks/useApiEndpoints";
-import { 
-  Users, 
-  DollarSign, 
-  Activity, 
+import { featureFlags } from "@/config/features";
+import {
+  Users,
+  DollarSign,
+  Activity,
   Database,
   TrendingUp,
   Shield,
@@ -137,9 +138,11 @@ const AdminDashboard = () => {
         </Badge>
       }
       stats={
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className={`grid grid-cols-1 md:grid-cols-2 ${featureFlags.showBilling ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} gap-6`}>
           <StatCard title="Total Users" value={userStats.totalUsers} icon={Users} description={`${userStats.activeUsers} active`} />
-          <StatCard title="Total Revenue" value={formatCurrency(systemStats.totalRevenue)} icon={DollarSign} description={`${systemStats.activeSubscriptions} active subscriptions`} />
+          {featureFlags.showBilling && (
+            <StatCard title="Total Revenue" value={formatCurrency(systemStats.totalRevenue)} icon={DollarSign} description={`${systemStats.activeSubscriptions} active subscriptions`} />
+          )}
           <StatCard title="API Calls Today" value={systemStats.apiCallsToday.toLocaleString()} icon={Activity} description={`${systemStats.errorRate}% error rate`} />
           <StatCard title="API Endpoints" value={endpoints.length} icon={Database} description="Active endpoints" />
         </div>
@@ -178,23 +181,25 @@ const AdminDashboard = () => {
           </div>
         </StandardCard>
 
-        <StandardCard title="Subscription Plans" icon={CreditCard} description="Available pricing plans">
-          <div className="space-y-4">
-            {plans.slice(0, 3).map((plan) => (
-              <div key={plan.id} className="flex items-center justify-between">
-                <div className="flex items-center">
-                  <Badge variant="outline" className="mr-2">
-                    {plan.tier}
-                  </Badge>
-                  <span className="text-sm">{plan.name}</span>
+        {featureFlags.showBilling && (
+          <StandardCard title="Subscription Plans" icon={CreditCard} description="Available pricing plans">
+            <div className="space-y-4">
+              {plans.slice(0, 3).map((plan) => (
+                <div key={plan.id} className="flex items-center justify-between">
+                  <div className="flex items-center">
+                    <Badge variant="outline" className="mr-2">
+                      {plan.tier}
+                    </Badge>
+                    <span className="text-sm">{plan.name}</span>
+                  </div>
+                  <span className="font-bold">
+                    {formatCurrency(plan.price_cents)}
+                  </span>
                 </div>
-                <span className="font-bold">
-                  {formatCurrency(plan.price_cents)}
-                </span>
-              </div>
-            ))}
-          </div>
-        </StandardCard>
+              ))}
+            </div>
+          </StandardCard>
+        )}
       </div>
 
       <StandardCard title="Recent API Activity" icon={TrendingUp} description="Latest API calls and system activity">

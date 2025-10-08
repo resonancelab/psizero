@@ -16,13 +16,13 @@ FastFactor is a quantum-inspired integer factorization service that uses resonan
 
 ### Base URL
 ```
-https://api.psizero.dev/v1/fastfactor
+https://nphardsolver.com/v1/fastfactor
 ```
 
 ### Authentication
 All endpoints require authentication via API key:
 ```bash
-curl -H "X-API-Key: your_api_key" https://api.psizero.dev/v1/fastfactor/status
+curl -H "X-API-Key: your_api_key" https://nphardsolver.com/v1/fastfactor/status
 ```
 
 ### Endpoints
@@ -225,7 +225,7 @@ The service supports three optimization presets for different use cases:
 
 ### Basic Factorization
 ```bash
-curl -X POST https://api.psizero.dev/v1/fastfactor/factorize \
+curl -X POST https://nphardsolver.com/v1/fastfactor/factorize \
   -H "X-API-Key: your_api_key" \
   -H "Content-Type: application/json" \
   -d '{
@@ -235,7 +235,7 @@ curl -X POST https://api.psizero.dev/v1/fastfactor/factorize \
 
 ### Advanced Configuration
 ```bash
-curl -X POST https://api.psizero.dev/v1/fastfactor/factorize \
+curl -X POST https://nphardsolver.com/v1/fastfactor/factorize \
   -H "X-API-Key: your_api_key" \
   -H "Content-Type: application/json" \
   -d '{
@@ -371,9 +371,9 @@ Key concepts:
 ## Support
 
 For technical support and questions:
-- Documentation: https://docs.psizero.dev/fastfactor
-- API Status: https://status.psizero.dev
-- Support: support@psizero.dev
+- Documentation: https://docs.nphardsolver.com/fastfactor
+- API Status: https://status.nphardsolver.com
+- Support: support@nphardsolver.com
 
 ## Changelog
 

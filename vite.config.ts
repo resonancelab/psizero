@@ -44,22 +44,22 @@ export default defineConfig(({ mode }) => ({
     proxy: {
       // Proxy API requests to the Go backend
       '/v1': {
-        target: 'http://localhost:8080',
+        target: 'https://nphardsolver.com',
         changeOrigin: true,
         secure: false,
       },
       '/api': {
-        target: 'http://localhost:8080',
+        target: 'https://nphardsolver.com',
         changeOrigin: true,
         secure: false,
       },
       '/health': {
-        target: 'http://localhost:8080',
+        target: 'https://nphardsolver.com',
         changeOrigin: true,
         secure: false,
       },
       '/docs': {
-        target: 'http://localhost:8080',
+        target: 'https://nphardsolver.com',
         changeOrigin: true,
         secure: false,
       },

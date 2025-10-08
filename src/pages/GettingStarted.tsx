@@ -1,11 +1,16 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { StandardPage } from "@/components/layout/StandardPage";
 import { StandardCard } from "@/components/ui/StandardCard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { ContactSupportDialog } from "@/components/ContactSupportDialog";
 import { CheckCircle, Circle, Key, Code, Zap, Book } from "lucide-react";
 
 const GettingStarted = () => {
+  const navigate = useNavigate();
+  const [contactDialogOpen, setContactDialogOpen] = useState(false);
   const steps = [
     {
       id: 1,
@@ -13,7 +18,8 @@ const GettingStarted = () => {
       description: "Generate your first API key to start making requests",
       icon: Key,
       completed: false,
-      action: "Generate Key"
+      action: "Generate Key",
+      onClick: () => navigate("/dashboard")
     },
     {
       id: 2,
@@ -21,7 +27,8 @@ const GettingStarted = () => {
       description: "Test your integration with a simple API request",
       icon: Code,
       completed: false,
-      action: "Try Now"
+      action: "Try Now",
+      onClick: () => navigate("/playground")
     },
     {
       id: 3,
@@ -29,7 +36,8 @@ const GettingStarted = () => {
       description: "Discover advanced features and capabilities",
       icon: Zap,
       completed: false,
-      action: "Learn More"
+      action: "Learn More",
+      onClick: () => navigate("/demos")
     },
     {
       id: 4,
@@ -37,7 +45,8 @@ const GettingStarted = () => {
       description: "Deep dive into our comprehensive API documentation",
       icon: Book,
       completed: false,
-      action: "View Docs"
+      action: "View Docs",
+      onClick: () => navigate("/docs")
     }
   ];
 
@@ -46,13 +55,13 @@ const GettingStarted = () => {
 
   return (
     <StandardPage
-      title="Getting Started with APIFlow"
-      description="Follow these steps to get up and running with our API platform"
+      title="Getting Started with SRS"
+      description="Follow these steps to get up and running with our SRS API platform"
     >
       <div className="mb-8">
         <StandardCard
           title="Your Progress"
-          description="Complete these steps to get the most out of APIFlow"
+          description="Complete these steps to get the most out of SRS"
           badge={{ text: `${completedSteps}/${steps.length} Complete`, variant: "secondary" }}
         >
           <Progress value={progressPercentage} className="h-2" />
@@ -70,9 +79,10 @@ const GettingStarted = () => {
               icon={step.completed ? CheckCircle : Circle}
               className={step.completed ? "border-api-success/50" : ""}
               actions={
-                <Button 
+                <Button
                   variant={step.completed ? "outline" : "default"}
                   size="sm"
+                  onClick={step.onClick}
                 >
                   {step.completed ? "Done" : step.action}
                 </Button>
@@ -90,15 +100,20 @@ const GettingStarted = () => {
             Our support team is here to help you succeed
           </p>
           <div className="flex justify-center gap-3">
-            <Button variant="outline">
+            <Button variant="outline" onClick={() => navigate("/docs")}>
               View Documentation
             </Button>
-            <Button>
+            <Button onClick={() => setContactDialogOpen(true)}>
               Contact Support
             </Button>
           </div>
         </StandardCard>
       </div>
+
+      <ContactSupportDialog
+        open={contactDialogOpen}
+        onOpenChange={setContactDialogOpen}
+      />
     </StandardPage>
   );
 };

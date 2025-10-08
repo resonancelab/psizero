@@ -1,111 +1,74 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { ListPage } from "@/components/layout/StandardPage";
 import { StandardCard } from "@/components/ui/StandardCard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { CreateOrganizationDialog } from "@/components/CreateOrganizationDialog";
 import { OrganizationSwitcher } from "@/components/OrganizationSwitcher";
 import { useOrganizationContext } from "@/contexts/OrganizationContext";
-import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
-import psiZeroApi from "@/lib/api";
-import { Building, Settings, Users, Plus, Mail, UserPlus, Trash2, Crown, Shield, Eye, Edit, User, CreditCard, Key } from "lucide-react";
+import { Building, Plus, User, CreditCard, Settings, Key, Mail, UserPlus, Loader2 } from "lucide-react";
+import { featureFlags } from "@/config/features";
 
-interface OrganizationMember {
-  id: string;
-  email: string;
-  first_name?: string;
-  last_name?: string;
-  role: 'owner' | 'admin' | 'member';
-  status: 'active' | 'pending' | 'suspended';
-  joined_at: string;
-  last_active?: string;
-}
-
-interface PendingInvite {
-  id: string;
-  email: string;
-  role: 'admin' | 'member';
-  invited_at: string;
-  invited_by: string;
-  status: 'pending' | 'expired';
-}
-
-interface AccountProfile {
-  first_name: string;
-  last_name: string;
-  company: string;
-  title: string;
-  bio: string;
-  phone: string;
-  location: string;
-}
-
-interface AccountStats {
-  totalApiCalls: number;
-  activeApiKeys: number;
-  organizationsCount: number;
-  memberSince: string;
-  lastLogin: string;
-}
+// Import modular hooks and components
+import { useOrganizationData } from "./organizations/hooks/useOrganizationData";
+import { useAccountData } from "./organizations/hooks/useAccountData";
+import {
+  useInviteFormValidation,
+  useOrganizationSettingsValidation,
+  useAccountProfileValidation
+} from "./organizations/hooks/useFormValidation";
+import { MemberCard } from "./organizations/components/MemberCard";
+import { InviteCard } from "./organizations/components/InviteCard";
+import { OrganizationCard } from "./organizations/components/OrganizationCard";
+import { InviteDialog } from "./organizations/components/InviteDialog";
+import { SettingsDialog } from "./organizations/components/SettingsDialog";
+import { InviteFormData, OrganizationSettings } from "./organizations/types";
 
 export default function Organizations() {
   const { organizations, currentOrganization, isLoading } = useOrganizationContext();
   const { user } = useAuth();
-  const { toast } = useToast();
   
-  const [members, setMembers] = useState<OrganizationMember[]>([]);
-  const [pendingInvites, setPendingInvites] = useState<PendingInvite[]>([]);
   const [showSettingsDialog, setShowSettingsDialog] = useState(false);
   const [showInviteDialog, setShowInviteDialog] = useState(false);
-  const [membersLoading, setMembersLoading] = useState(false);
   
-  // Organization settings form
-  const [orgSettings, setOrgSettings] = useState({
-    name: '',
-    description: '',
-    slug: '',
-    is_active: true
+  // Organization data management
+  const orgData = useOrganizationData({
+    currentOrganization,
+    userEmail: user?.email
   });
-  
-  // Invite form
-  const [inviteForm, setInviteForm] = useState({
+
+  // Account data management
+  const accountData = useAccountData({
+    organizationsCount: organizations.length,
+    userCreatedAt: user?.created_at
+  });
+
+  // Form states
+  const [inviteForm, setInviteForm] = useState<InviteFormData>({
     email: '',
-    role: 'member' as 'admin' | 'member'
+    role: 'member'
   });
 
-  // Account profile form
-  const [accountProfile, setAccountProfile] = useState({
-    first_name: '',
-    last_name: '',
-    company: '',
-    title: '',
-    bio: '',
-    phone: '',
-    location: ''
+  const [orgSettings, setOrgSettings] = useState<OrganizationSettings>({
+    name: currentOrganization?.name || '',
+    description: currentOrganization?.description || '',
+    slug: currentOrganization?.slug || '',
+    is_active: currentOrganization?.is_active || true
   });
 
-  // Account stats
-  const [accountStats, setAccountStats] = useState({
-    totalApiCalls: 0,
-    activeApiKeys: 0,
-    organizationsCount: 0,
-    memberSince: '',
-    lastLogin: ''
-  });
+  // Validation hooks
+  const inviteValidation = useInviteFormValidation();
+  const settingsValidation = useOrganizationSettingsValidation();
+  const profileValidation = useAccountProfileValidation();
 
-  // Load members and invites when current organization changes, load account data on mount
-  useEffect(() => {
+  // Update settings when current organization changes
+  useState(() => {
     if (currentOrganization) {
-      loadMembers();
-      loadPendingInvites();
       setOrgSettings({
         name: currentOrganization.name,
         description: currentOrganization.description || '',
@@ -113,267 +76,48 @@ export default function Organizations() {
         is_active: currentOrganization.is_active
       });
     }
-    loadAccountData();
-  }, [currentOrganization]);
+  });
 
-  const loadAccountData = async () => {
-    try {
-      // Load account profile
-      const profileResponse = await psiZeroApi.client.get('/user/profile');
-      if (!profileResponse.error && profileResponse.data) {
-        setAccountProfile(profileResponse.data as AccountProfile);
-      } else if (profileResponse.status === 404) {
-        console.log('User profile endpoint not available, using fallback data');
-        // Use fallback data if endpoint doesn't exist
-        setAccountProfile({
-          first_name: '',
-          last_name: '',
-          company: '',
-          title: '',
-          bio: '',
-          phone: '',
-          location: ''
-        });
-      }
-
-      // Load account stats
-      const statsResponse = await psiZeroApi.client.get('/user/stats');
-      if (!statsResponse.error && statsResponse.data) {
-        setAccountStats(statsResponse.data as AccountStats);
-      } else if (statsResponse.status === 404) {
-        console.log('User stats endpoint not available, using fallback data');
-        // Use fallback data if endpoint doesn't exist
-        setAccountStats({
-          totalApiCalls: 0,
-          activeApiKeys: 0,
-          organizationsCount: organizations.length,
-          memberSince: user?.created_at || new Date().toISOString(),
-          lastLogin: new Date().toISOString()
-        });
-      }
-    } catch (error) {
-      console.log('Account endpoints not available, using fallback data');
-      // Graceful fallback for missing endpoints
-      setAccountProfile({
-        first_name: '',
-        last_name: '',
-        company: '',
-        title: '',
-        bio: '',
-        phone: '',
-        location: ''
-      });
-      setAccountStats({
-        totalApiCalls: 0,
-        activeApiKeys: 0,
-        organizationsCount: organizations.length,
-        memberSince: user?.created_at || new Date().toISOString(),
-        lastLogin: new Date().toISOString()
-      });
-    }
-  };
-
-  const handleAccountProfileSave = async () => {
-    try {
-      const response = await psiZeroApi.client.put('/user/profile', accountProfile);
-
-      if (response.error) {
-        throw new Error(response.error);
-      }
-
-      toast({
-        title: "Profile Updated",
-        description: "Your account profile has been saved successfully",
-      });
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to update account profile",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const loadMembers = async () => {
-    if (!currentOrganization) return;
-    
-    setMembersLoading(true);
-    try {
-      const response = await psiZeroApi.client.get(`/organizations/${currentOrganization.id}/members`);
-      if (!response.error && response.data) {
-        setMembers(response.data as OrganizationMember[]);
-      } else if (response.status === 404) {
-        // Endpoint not implemented yet - show mock data
-        console.log('Members endpoint not available, using fallback data');
-        setMembers([
-          {
-            id: 'user-1',
-            email: user?.email || 'you@example.com',
-            first_name: 'You',
-            last_name: '',
-            role: 'owner',
-            status: 'active',
-            joined_at: new Date().toISOString()
-          }
-        ]);
-      }
-    } catch (error) {
-      console.log('Members endpoint not available, using fallback data');
-      // Fallback to show current user as owner
-      setMembers([
-        {
-          id: 'user-1',
-          email: user?.email || 'you@example.com',
-          first_name: 'You',
-          last_name: '',
-          role: 'owner',
-          status: 'active',
-          joined_at: new Date().toISOString()
-        }
-      ]);
-    } finally {
-      setMembersLoading(false);
-    }
-  };
-
-  const loadPendingInvites = async () => {
-    if (!currentOrganization) return;
-    
-    try {
-      const response = await psiZeroApi.client.get(`/organizations/${currentOrganization.id}/invites`);
-      if (!response.error && response.data) {
-        setPendingInvites(response.data as PendingInvite[]);
-      } else if (response.status === 404) {
-        // Endpoint not implemented yet
-        console.log('Invites endpoint not available, using empty array');
-        setPendingInvites([]);
-      }
-    } catch (error) {
-      console.log('Invites endpoint not available, using empty array');
-      setPendingInvites([]);
-    }
-  };
-
+  // Event handlers
   const handleInviteUser = async () => {
-    if (!currentOrganization || !inviteForm.email) return;
-
-    try {
-      const response = await psiZeroApi.client.post(`/organizations/${currentOrganization.id}/invites`, {
-        email: inviteForm.email,
-        role: inviteForm.role
-      });
-
-      if (response.error) {
-        throw new Error(response.error);
-      }
-
-      toast({
-        title: "Invitation Sent",
-        description: `Invitation sent to ${inviteForm.email}`,
-      });
-
-      setInviteForm({ email: '', role: 'member' });
-      setShowInviteDialog(false);
-      loadPendingInvites();
-    } catch (error) {
-      toast({
-        title: "Feature Coming Soon",
-        description: "User invitation functionality will be available soon",
-        variant: "default",
-      });
-      setShowInviteDialog(false);
-    }
-  };
-
-  const handleUpdateMemberRole = async (memberId: string, newRole: string) => {
-    if (!currentOrganization) return;
-
-    try {
-      const response = await psiZeroApi.client.put(`/organizations/${currentOrganization.id}/members/${memberId}`, {
-        role: newRole
-      });
-
-      if (response.error) {
-        throw new Error(response.error);
-      }
-
-      toast({
-        title: "Role Updated",
-        description: "Member role has been updated successfully",
-      });
-
-      loadMembers();
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to update member role",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handleRemoveMember = async (memberId: string) => {
-    if (!currentOrganization) return;
-    
-    if (!confirm('Are you sure you want to remove this member from the organization?')) {
+    if (!inviteValidation.validate(inviteForm)) {
       return;
     }
 
-    try {
-      const response = await psiZeroApi.client.delete(`/organizations/${currentOrganization.id}/members/${memberId}`);
-
-      if (response.error) {
-        throw new Error(response.error);
-      }
-
-      toast({
-        title: "Member Removed",
-        description: "Member has been removed from the organization",
-      });
-
-      loadMembers();
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to remove member",
-        variant: "destructive",
-      });
+    const success = await orgData.inviteUser(inviteForm.email, inviteForm.role);
+    if (success) {
+      setInviteForm({ email: '', role: 'member' });
+      setShowInviteDialog(false);
+      inviteValidation.clearErrors();
     }
   };
 
   const handleUpdateOrganization = async () => {
-    if (!currentOrganization) return;
+    if (!settingsValidation.validate(orgSettings)) {
+      return;
+    }
 
-    try {
-      const response = await psiZeroApi.client.put(`/organizations/${currentOrganization.id}`, orgSettings);
-
-      if (response.error) {
-        throw new Error(response.error);
-      }
-
-      toast({
-        title: "Organization Updated",
-        description: "Organization settings have been saved",
-      });
-
+    const success = await orgData.updateOrganization(orgSettings);
+    if (success) {
       setShowSettingsDialog(false);
-      // Refresh organization data
+      settingsValidation.clearErrors();
       window.location.reload();
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to update organization",
-        variant: "destructive",
-      });
     }
   };
 
-  const getRoleIcon = (role: string) => {
-    switch (role) {
-      case 'owner': return <Crown className="h-4 w-4 text-yellow-600" />;
-      case 'admin': return <Shield className="h-4 w-4 text-blue-600" />;
-      default: return <Eye className="h-4 w-4 text-gray-600" />;
+  const handleSaveProfile = async () => {
+    if (!profileValidation.validate(accountData.accountProfile)) {
+      return;
     }
+
+    await accountData.saveAccountProfile(accountData.accountProfile);
+  };
+
+  const handleRemoveMember = async (memberId: string) => {
+    if (!confirm('Are you sure you want to remove this member from the organization?')) {
+      return;
+    }
+    await orgData.removeMember(memberId);
   };
 
   const canManageMembers = currentOrganization?.role === 'owner' || currentOrganization?.role === 'admin';
@@ -414,6 +158,7 @@ export default function Organizations() {
               <TabsTrigger value="settings" disabled={!canManageMembers}>Settings</TabsTrigger>
             </TabsList>
 
+            {/* Account Tab */}
             <TabsContent value="account" className="space-y-6">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Account Profile */}
@@ -433,19 +178,33 @@ export default function Organizations() {
                         <Label htmlFor="first_name">First Name</Label>
                         <Input
                           id="first_name"
-                          value={accountProfile.first_name}
-                          onChange={(e) => setAccountProfile({...accountProfile, first_name: e.target.value})}
+                          value={accountData.accountProfile.first_name}
+                          onChange={(e) => accountData.setAccountProfile({
+                            ...accountData.accountProfile,
+                            first_name: e.target.value
+                          })}
                           placeholder="Enter your first name"
+                          className={profileValidation.errors.first_name ? 'border-destructive' : ''}
                         />
+                        {profileValidation.errors.first_name && (
+                          <p className="text-sm text-destructive">{profileValidation.errors.first_name}</p>
+                        )}
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="last_name">Last Name</Label>
                         <Input
                           id="last_name"
-                          value={accountProfile.last_name}
-                          onChange={(e) => setAccountProfile({...accountProfile, last_name: e.target.value})}
+                          value={accountData.accountProfile.last_name}
+                          onChange={(e) => accountData.setAccountProfile({
+                            ...accountData.accountProfile,
+                            last_name: e.target.value
+                          })}
                           placeholder="Enter your last name"
+                          className={profileValidation.errors.last_name ? 'border-destructive' : ''}
                         />
+                        {profileValidation.errors.last_name && (
+                          <p className="text-sm text-destructive">{profileValidation.errors.last_name}</p>
+                        )}
                       </div>
                     </div>
                     
@@ -468,8 +227,11 @@ export default function Organizations() {
                         <Label htmlFor="company">Company</Label>
                         <Input
                           id="company"
-                          value={accountProfile.company}
-                          onChange={(e) => setAccountProfile({...accountProfile, company: e.target.value})}
+                          value={accountData.accountProfile.company}
+                          onChange={(e) => accountData.setAccountProfile({
+                            ...accountData.accountProfile,
+                            company: e.target.value
+                          })}
                           placeholder="Your company name"
                         />
                       </div>
@@ -477,24 +239,17 @@ export default function Organizations() {
                         <Label htmlFor="title">Job Title</Label>
                         <Input
                           id="title"
-                          value={accountProfile.title}
-                          onChange={(e) => setAccountProfile({...accountProfile, title: e.target.value})}
+                          value={accountData.accountProfile.title}
+                          onChange={(e) => accountData.setAccountProfile({
+                            ...accountData.accountProfile,
+                            title: e.target.value
+                          })}
                           placeholder="Your job title"
                         />
                       </div>
                     </div>
 
-                    <div className="space-y-2">
-                      <Label htmlFor="bio">Bio</Label>
-                      <Input
-                        id="bio"
-                        value={accountProfile.bio}
-                        onChange={(e) => setAccountProfile({...accountProfile, bio: e.target.value})}
-                        placeholder="Brief description about yourself"
-                      />
-                    </div>
-
-                    <Button onClick={handleAccountProfileSave} className="w-full">
+                    <Button onClick={handleSaveProfile} className="w-full">
                       Save Profile Changes
                     </Button>
                   </CardContent>
@@ -515,11 +270,11 @@ export default function Organizations() {
                     <div className="grid grid-cols-1 gap-4">
                       <div className="flex justify-between items-center p-3 bg-muted/50 rounded-lg">
                         <span className="text-sm font-medium">Total API Calls</span>
-                        <Badge variant="secondary">{accountStats.totalApiCalls.toLocaleString()}</Badge>
+                        <Badge variant="secondary">{accountData.accountStats.totalApiCalls.toLocaleString()}</Badge>
                       </div>
                       <div className="flex justify-between items-center p-3 bg-muted/50 rounded-lg">
                         <span className="text-sm font-medium">Active API Keys</span>
-                        <Badge variant="secondary">{accountStats.activeApiKeys}</Badge>
+                        <Badge variant="secondary">{accountData.accountStats.activeApiKeys}</Badge>
                       </div>
                       <div className="flex justify-between items-center p-3 bg-muted/50 rounded-lg">
                         <span className="text-sm font-medium">Organizations</span>
@@ -542,14 +297,16 @@ export default function Organizations() {
                             User Settings & Preferences
                           </a>
                         </Button>
+                        {featureFlags.showBilling && (
+                          <Button variant="outline" size="sm" className="w-full justify-start" asChild>
+                            <a href="/billing">
+                              <CreditCard className="h-4 w-4 mr-2" />
+                              Billing & Subscription
+                            </a>
+                          </Button>
+                        )}
                         <Button variant="outline" size="sm" className="w-full justify-start" asChild>
-                          <a href="/billing">
-                            <CreditCard className="h-4 w-4 mr-2" />
-                            Billing & Subscription
-                          </a>
-                        </Button>
-                        <Button variant="outline" size="sm" className="w-full justify-start" asChild>
-                          <a href="/api-keys">
+                          <a href="/security">
                             <Key className="h-4 w-4 mr-2" />
                             Manage API Keys
                           </a>
@@ -561,6 +318,7 @@ export default function Organizations() {
               </div>
             </TabsContent>
 
+            {/* Organization Overview Tab */}
             <TabsContent value="overview" className="space-y-4">
               <StandardCard
                 title={currentOrganization.name}
@@ -588,10 +346,7 @@ export default function Organizations() {
                   </div>
                   <div className="flex items-center space-x-2">
                     <Badge variant="outline">Role</Badge>
-                    <span className="capitalize flex items-center space-x-1">
-                      {getRoleIcon(currentOrganization.role)}
-                      <span>{currentOrganization.role}</span>
-                    </span>
+                    <span className="capitalize">{currentOrganization.role}</span>
                   </div>
                   <div className="flex items-center space-x-2">
                     <Badge variant="outline">Status</Badge>
@@ -599,12 +354,13 @@ export default function Organizations() {
                   </div>
                   <div className="flex items-center space-x-2">
                     <Badge variant="outline">Members</Badge>
-                    <span>{members.length}</span>
+                    <span>{orgData.members.length}</span>
                   </div>
                 </div>
               </StandardCard>
             </TabsContent>
 
+            {/* Members Tab */}
             <TabsContent value="members" className="space-y-4">
               <div className="flex justify-between items-center">
                 <h3 className="text-lg font-semibold">Organization Members</h3>
@@ -616,7 +372,7 @@ export default function Organizations() {
                 )}
               </div>
 
-              {membersLoading ? (
+              {orgData.membersLoading ? (
                 <div className="space-y-3">
                   {[...Array(3)].map((_, i) => (
                     <Card key={i}>
@@ -634,71 +390,20 @@ export default function Organizations() {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {members.map((member) => (
-                    <Card key={member.id}>
-                      <CardContent className="p-4">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center space-x-4">
-                            <Avatar>
-                              <AvatarFallback>
-                                {((member.first_name || member.email || 'U').charAt(0) +
-                                  (member.last_name || member.email || 'U').charAt(1)).toUpperCase()}
-                              </AvatarFallback>
-                            </Avatar>
-                            <div>
-                              <div className="font-medium">
-                                {member.first_name && member.last_name 
-                                  ? `${member.first_name} ${member.last_name}` 
-                                  : member.email}
-                              </div>
-                              <div className="text-sm text-muted-foreground">{member.email}</div>
-                              <div className="text-xs text-muted-foreground">
-                                Joined {new Date(member.joined_at).toLocaleDateString()}
-                              </div>
-                            </div>
-                          </div>
-                          <div className="flex items-center space-x-2">
-                            <div className="flex items-center space-x-1">
-                              {getRoleIcon(member.role)}
-                              <Badge variant={member.role === 'owner' ? 'default' : 'secondary'}>
-                                {member.role}
-                              </Badge>
-                            </div>
-                            <Badge variant={member.status === 'active' ? 'default' : 'secondary'}>
-                              {member.status}
-                            </Badge>
-                            {canManageMembers && member.role !== 'owner' && (
-                              <div className="flex space-x-1">
-                                <Select
-                                  value={member.role}
-                                  onValueChange={(value) => handleUpdateMemberRole(member.id, value)}
-                                >
-                                  <SelectTrigger className="w-20 h-8">
-                                    <SelectValue />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="admin">Admin</SelectItem>
-                                    <SelectItem value="member">Member</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => handleRemoveMember(member.id)}
-                                >
-                                  <Trash2 className="h-4 w-4" />
-                                </Button>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
+                  {orgData.members.map((member) => (
+                    <MemberCard
+                      key={member.id}
+                      member={member}
+                      canManage={canManageMembers}
+                      onUpdateRole={orgData.updateMemberRole}
+                      onRemove={handleRemoveMember}
+                    />
                   ))}
                 </div>
               )}
             </TabsContent>
 
+            {/* Invites Tab */}
             <TabsContent value="invites" className="space-y-4">
               <div className="flex justify-between items-center">
                 <h3 className="text-lg font-semibold">Pending Invitations</h3>
@@ -710,7 +415,7 @@ export default function Organizations() {
                 )}
               </div>
 
-              {pendingInvites.length === 0 ? (
+              {orgData.pendingInvites.length === 0 ? (
                 <Card>
                   <CardContent className="p-8 text-center">
                     <Mail className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
@@ -719,30 +424,14 @@ export default function Organizations() {
                 </Card>
               ) : (
                 <div className="space-y-3">
-                  {pendingInvites.map((invite) => (
-                    <Card key={invite.id}>
-                      <CardContent className="p-4">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <div className="font-medium">{invite.email}</div>
-                            <div className="text-sm text-muted-foreground">
-                              Invited {new Date(invite.invited_at).toLocaleDateString()} by {invite.invited_by}
-                            </div>
-                          </div>
-                          <div className="flex items-center space-x-2">
-                            <Badge variant="secondary">{invite.role}</Badge>
-                            <Badge variant={invite.status === 'pending' ? 'default' : 'destructive'}>
-                              {invite.status}
-                            </Badge>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
+                  {orgData.pendingInvites.map((invite) => (
+                    <InviteCard key={invite.id} invite={invite} />
                   ))}
                 </div>
               )}
             </TabsContent>
 
+            {/* Settings Tab */}
             <TabsContent value="settings" className="space-y-4">
               <Card>
                 <CardHeader>
@@ -759,7 +448,11 @@ export default function Organizations() {
                         id="org-name"
                         value={orgSettings.name}
                         onChange={(e) => setOrgSettings({...orgSettings, name: e.target.value})}
+                        className={settingsValidation.errors.name ? 'border-destructive' : ''}
                       />
+                      {settingsValidation.errors.name && (
+                        <p className="text-sm text-destructive">{settingsValidation.errors.name}</p>
+                      )}
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="org-slug">Slug</Label>
@@ -768,7 +461,11 @@ export default function Organizations() {
                         value={orgSettings.slug}
                         onChange={(e) => setOrgSettings({...orgSettings, slug: e.target.value})}
                         placeholder="organization-slug"
+                        className={settingsValidation.errors.slug ? 'border-destructive' : ''}
                       />
+                      {settingsValidation.errors.slug && (
+                        <p className="text-sm text-destructive">{settingsValidation.errors.slug}</p>
+                      )}
                     </div>
                   </div>
                   <div className="space-y-2">
@@ -790,6 +487,7 @@ export default function Organizations() {
         </div>
       )}
 
+      {/* All Organizations List */}
       <div className="space-y-4 mt-8">
         <h2 className="text-lg font-semibold">All Organizations</h2>
         {isLoading ? (
@@ -818,118 +516,35 @@ export default function Organizations() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {organizations.map((org) => (
-              <StandardCard
+              <OrganizationCard
                 key={org.id}
-                title={org.name}
-                description={org.description || "No description"}
-                badge={{ text: org.role, variant: "secondary" }}
-                className={org.id === currentOrganization?.id ? "ring-2 ring-primary" : ""}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-sm text-muted-foreground">
-                    /{org.slug}
-                  </span>
-                  <Badge variant={org.is_active ? "default" : "secondary"}>
-                    {org.is_active ? "Active" : "Inactive"}
-                  </Badge>
-                </div>
-              </StandardCard>
+                organization={org}
+                isCurrentOrg={org.id === currentOrganization?.id}
+              />
             ))}
           </div>
         )}
       </div>
 
-      {/* Invite Member Dialog */}
-      <Dialog open={showInviteDialog} onOpenChange={setShowInviteDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Invite Team Member</DialogTitle>
-            <DialogDescription>
-              Send an invitation to join {currentOrganization?.name}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="invite-email">Email Address</Label>
-              <Input
-                id="invite-email"
-                type="email"
-                placeholder="member@example.com"
-                value={inviteForm.email}
-                onChange={(e) => setInviteForm({...inviteForm, email: e.target.value})}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="invite-role">Role</Label>
-              <Select value={inviteForm.role} onValueChange={(value: 'admin' | 'member') => setInviteForm({...inviteForm, role: value})}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="member">Member</SelectItem>
-                  <SelectItem value="admin">Admin</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowInviteDialog(false)}>
-              Cancel
-            </Button>
-            <Button onClick={handleInviteUser} disabled={!inviteForm.email}>
-              Send Invitation
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* Dialogs */}
+      <InviteDialog
+        open={showInviteDialog}
+        onOpenChange={setShowInviteDialog}
+        formData={inviteForm}
+        errors={inviteValidation.errors}
+        organizationName={currentOrganization?.name || ''}
+        onFormChange={(field, value) => setInviteForm({ ...inviteForm, [field]: value })}
+        onSubmit={handleInviteUser}
+      />
 
-      {/* Organization Settings Dialog */}
-      <Dialog open={showSettingsDialog} onOpenChange={setShowSettingsDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Organization Settings</DialogTitle>
-            <DialogDescription>
-              Update your organization's basic information
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="settings-name">Organization Name</Label>
-              <Input
-                id="settings-name"
-                value={orgSettings.name}
-                onChange={(e) => setOrgSettings({...orgSettings, name: e.target.value})}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="settings-description">Description</Label>
-              <Input
-                id="settings-description"
-                value={orgSettings.description}
-                onChange={(e) => setOrgSettings({...orgSettings, description: e.target.value})}
-                placeholder="Brief description of your organization"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="settings-slug">Slug</Label>
-              <Input
-                id="settings-slug"
-                value={orgSettings.slug}
-                onChange={(e) => setOrgSettings({...orgSettings, slug: e.target.value})}
-                placeholder="organization-slug"
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowSettingsDialog(false)}>
-              Cancel
-            </Button>
-            <Button onClick={handleUpdateOrganization}>
-              Save Changes
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <SettingsDialog
+        open={showSettingsDialog}
+        onOpenChange={setShowSettingsDialog}
+        settings={orgSettings}
+        errors={settingsValidation.errors}
+        onSettingsChange={(field, value) => setOrgSettings({ ...orgSettings, [field]: value })}
+        onSubmit={handleUpdateOrganization}
+      />
     </ListPage>
   );
 }

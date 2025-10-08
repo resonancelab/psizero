@@ -1,12 +1,12 @@
 {
-  "name": "psizero-resonance-platform",
+  "name": "symbolic-resonance-solver",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "PsiZero Resonance Platform - Advanced Resonance-Based API Suite",
+  "description": "Symbolic Resonance Solver - Revolutionary NP-Complete Problem Solver",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build --mode production",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview"

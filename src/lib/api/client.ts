@@ -94,7 +94,6 @@ class RequestThrottler {
     ['iching', 1000],   // 1s delay
     ['nlc', 500],       // 0.5s delay
     ['qsem', 500],      // 0.5s delay
-    ['hqe', 1000],      // 1s delay
     ['unified', 1000],  // 1s delay
     ['qcr', 500],       // 0.5s delay
     ['srs', 500],       // 0.5s delay
@@ -104,7 +103,7 @@ class RequestThrottler {
   private readonly maxConcurrentPerService = 3; // Allow 3 concurrent requests per service
 
   // Quantum services
-  private readonly quantumServices = new Set(['hqe', 'qsem', 'iching', 'nlc', 'qcr', 'srs', 'unified']);
+  private readonly quantumServices = new Set(['srs']);
   
   // App services that should never be throttled
   private readonly appServices = new Set(['dashboard', 'auth', 'billing', 'organizations', 'api-keys', 'usage', 'plans', 'health', 'unknown']);
@@ -185,7 +184,7 @@ class ApiClient {
   private throttler: RequestThrottler = new RequestThrottler();
   
   // Quantum services for retry logic
-  private readonly quantumServices = new Set(['hqe', 'qsem', 'iching', 'nlc', 'qcr', 'srs', 'unified']);
+  private readonly quantumServices = new Set(['srs']);
 
   constructor(config: ApiClientConfig) {
     this.config = {
@@ -317,7 +316,7 @@ class ApiClient {
     };
 
     // Define endpoints that require JWT session authentication
-    const jwtEndpoints = ['/auth/', '/api-keys', '/dashboard/', '/billing/', '/admin/', '/organizations'];
+    const jwtEndpoints = ['/auth/', '/api-keys', '/dashboard/', '/billing/', '/admin/', '/organizations', '/srs/'];
     const needsJwtAuth = jwtEndpoints.some(endpoint => config.url.includes(endpoint));
     
     // Add JWT token for session-based endpoints (dashboard, billing, admin, etc.)
@@ -490,7 +489,7 @@ class ApiClient {
    * Extract service name from URL for circuit breaker tracking
    */
   private extractServiceName(url: string): string {
-    const matches = url.match(/\/(hqe|qsem|iching|nlc|qcr|srs|unified)\//);
+    const matches = url.match(/\/(srs)\//);
     return matches ? matches[1] : 'unknown';
   }
 
@@ -498,7 +497,7 @@ class ApiClient {
    * Get circuit breaker status for monitoring
    */
   getServiceHealth(): Record<string, { healthy: boolean; failures: number; state: string; pending?: number }> {
-    const services = ['hqe', 'qsem', 'iching', 'nlc', 'qcr', 'srs', 'unified'];
+    const services = ['srs'];
     const health: Record<string, { healthy: boolean; failures: number; state: string; pending?: number }> = {};
     
     services.forEach(service => {
@@ -564,7 +563,10 @@ class ApiClient {
 
 // Create singleton instance
 console.log('🎯 [client.ts] About to create API client singleton...');
-const baseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/v1';
+// Determine baseURL with better fallback logic
+const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+const defaultURL = !isLocalhost ? 'https://nphardsolver.com/v1' : 'http://localhost:8080/v1';
+const baseURL = defaultURL;
 console.log('🎯 [client.ts] BaseURL determined:', baseURL);
 if (DEBUG_MODE) {
   console.log('🔧 API Client Initialization:', {

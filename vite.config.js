@@ -8,11 +8,11 @@ export default defineConfig({
   server: {
     proxy: {
       '/v1': {
-        target: 'http://localhost:8080',
+        target: 'https://nphardsolver.com',
         changeOrigin: true,
       },
       '/api': {
-        target: 'http://localhost:8080',
+        target: 'https://nphardsolver.com',
         changeOrigin: true,
       },
     },

@@ -5,12 +5,129 @@ import {
   ApiResponse
 } from '../types';
 
+// Types for SRS management
+export interface SRSProblem {
+  id: string;
+  name: string;
+  type: 'TSP' | 'SAT' | 'KNAPSACK' | 'GRAPH_COLORING' | 'MAX_CLIQUE' | 'SUBSET_SUM';
+  description?: string;
+  size: number;
+  difficulty: 'easy' | 'medium' | 'hard' | 'extreme';
+  status: 'unsolved' | 'solving' | 'solved' | 'failed';
+  attempts: number;
+  createdAt: string;
+  bestSolution?: {
+    value: number;
+    time: number;
+    algorithm: string;
+    solvedAt: string;
+  };
+  data?: Record<string, unknown>;
+}
+
+export interface SRSSolverConfig {
+  id: string;
+  name: string;
+  description?: string;
+  algorithm: 'quantum_annealing' | 'simulated_annealing' | 'genetic_algorithm' | 'branch_bound' | 'hybrid';
+  parameters: {
+    maxIterations: number;
+    temperature?: number;
+    coolingRate?: number;
+    populationSize?: number;
+    mutationRate?: number;
+    primeBasisSize?: number;
+    resonanceThreshold?: number;
+  };
+  isActive: boolean;
+  createdAt: string;
+  performance?: {
+    avgSolveTime: number;
+    successRate: number;
+    problemsSolved: number;
+  };
+}
+
 export class SRSApiService {
   /**
    * Solve an NP-complete problem using Symbolic Resonance
    */
   async solve(request: SRSRequest): Promise<ApiResponse<SRSolution>> {
     return apiClient.post<SRSolution>('/srs/solve', request);
+  }
+
+  // Problem Management
+
+  /**
+   * Get all problems
+   */
+  async getProblems(): Promise<ApiResponse<SRSProblem[]>> {
+    return apiClient.get<SRSProblem[]>('/srs/problems');
+  }
+
+  /**
+   * Get a single problem by ID
+   */
+  async getProblem(id: string): Promise<ApiResponse<SRSProblem>> {
+    return apiClient.get<SRSProblem>(`/srs/problems/${id}`);
+  }
+
+  /**
+   * Create a new problem
+   */
+  async createProblem(problem: Omit<SRSProblem, 'id' | 'createdAt'>): Promise<ApiResponse<SRSProblem>> {
+    return apiClient.post<SRSProblem>('/srs/problems', problem);
+  }
+
+  /**
+   * Update an existing problem
+   */
+  async updateProblem(id: string, problem: Partial<SRSProblem>): Promise<ApiResponse<SRSProblem>> {
+    return apiClient.put<SRSProblem>(`/srs/problems/${id}`, problem);
+  }
+
+  /**
+   * Delete a problem
+   */
+  async deleteProblem(id: string): Promise<ApiResponse<void>> {
+    return apiClient.delete<void>(`/srs/problems/${id}`);
+  }
+
+  // Solver Configuration Management
+
+  /**
+   * Get all solver configurations
+   */
+  async getConfigs(): Promise<ApiResponse<SRSSolverConfig[]>> {
+    return apiClient.get<SRSSolverConfig[]>('/srs/configs');
+  }
+
+  /**
+   * Get a single solver configuration by ID
+   */
+  async getConfig(id: string): Promise<ApiResponse<SRSSolverConfig>> {
+    return apiClient.get<SRSSolverConfig>(`/srs/configs/${id}`);
+  }
+
+  /**
+   * Create a new solver configuration
+   */
+  async createConfig(config: Omit<SRSSolverConfig, 'id' | 'createdAt'>): Promise<ApiResponse<SRSSolverConfig>> {
+    return apiClient.post<SRSSolverConfig>('/srs/configs', config);
+  }
+
+  /**
+   * Update an existing solver configuration
+   */
+  async updateConfig(id: string, config: Partial<SRSSolverConfig>): Promise<ApiResponse<SRSSolverConfig>> {
+    return apiClient.put<SRSSolverConfig>(`/srs/configs/${id}`, config);
+  }
+
+  /**
+   * Delete a solver configuration
+   */
+  async deleteConfig(id: string): Promise<ApiResponse<void>> {
+    return apiClient.delete<void>(`/srs/configs/${id}`);
   }
 
   /**

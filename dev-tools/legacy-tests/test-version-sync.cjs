@@ -1,6 +1,6 @@
 const axios = require('axios');
 
-const API_BASE = 'http://localhost:8080/api/v1';
+const API_BASE = 'https://nphardsolver.com/v1';
 
 async function testVersionSync() {
     console.log('Testing version synchronization issue...\n');

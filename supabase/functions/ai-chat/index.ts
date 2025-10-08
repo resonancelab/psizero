@@ -24,7 +24,7 @@ serve(async (req) => {
       headers: {
         'Authorization': `Bearer ${openRouterApiKey}`,
         'Content-Type': 'application/json',
-        'HTTP-Referer': 'https://psizero.dev',
+        'HTTP-Referer': 'https://nphardsolver.com',
         'X-Title': 'PsiZero Resonance Platform'
       },
       body: JSON.stringify({

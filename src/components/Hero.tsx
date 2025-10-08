@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Shield } from "lucide-react";
 import { siteConfig } from "@/config/siteConfig";
 import Section from "@/components/layout/Section";
 import { motion } from "framer-motion";
@@ -165,7 +165,7 @@ const Hero = () => {
       
       <div className="relative max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
         <motion.div
-          className="mb-6"
+          className="mb-6 space-y-3"
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
@@ -173,6 +173,18 @@ const Hero = () => {
           <div className="inline-flex items-center rounded-full bg-white/10 px-4 py-2 text-sm text-white backdrop-blur">
             <AnnouncementIcon className="mr-2 h-4 w-4" />
             {hero.announcement.text}
+          </div>
+          <div>
+            <Link to="/patents">
+              <motion.div
+                className="inline-flex items-center rounded-full bg-green-500/20 px-4 py-2 text-sm text-white backdrop-blur border border-green-400/30 hover:bg-green-500/30 transition-all cursor-pointer"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <Shield className="mr-2 h-4 w-4" />
+                Patent-Protected Technology
+              </motion.div>
+            </Link>
           </div>
         </motion.div>
 
@@ -185,20 +197,13 @@ const Hero = () => {
           {hero.title}
         </motion.h1>
 
-        {/* Animated Technology Terms */}
+        {/* Subtitle */}
         <motion.div
           className="mb-6"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.6 }}
         >
-          <div className="text-3xl md:text-4xl font-semibold mb-2">
-            <AnimatedTextCycler
-              texts={techTerms}
-              interval={2500}
-              className="text-3xl md:text-4xl font-semibold"
-            />
-          </div>
           <motion.div
             className="text-lg md:text-xl text-blue-200 opacity-80"
             animate={{

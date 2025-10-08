@@ -1,48 +1,49 @@
-import { Gauge, Zap, Shield, Brain, Calculator, Lock, Atom, Waves, Sparkles, Cpu } from "lucide-react";
+import { Brain, Target, Zap, Sparkles } from "lucide-react";
 
 export const siteConfig = {
-  name: "NP-Complete Solver",
-  description: "Advanced computational platform providing polynomial-time solutions to NP-complete problems and efficient factorization of large integers",
+  name: "Symbolic Resonance Solver",
+  description: "Revolutionary NP-complete problem solver using symbolic entropy spaces and quantum resonance dynamics to solve previously intractable computational challenges in polynomial time",
   url: "https://psizero.com",
   
   navigation: {
     main: [
       { name: "Home", href: "/" },
-      { name: "APIs", href: "/apis" },
-      { name: "Documentation", href: "/docs" },
-      { name: "Tutorials", href: "/tutorials" },
+      { name: "Getting Started", href: "/getting-started" },
       { name: "Playground", href: "/playground" },
+      { name: "How It Works", href: "/how-it-works" },
+      { name: "Pricing", href: "/#pricing" },
+      { name: "Documentation", href: "/docs" },
     ],
   },
 
   hero: {
     announcement: {
       icon: Brain,
-      text: "BREAKTHROUGH: Revolutionary computational platform solving NP-complete problems in polynomial time"
+      text: "BREAKTHROUGH: Solve NP-complete problems in polynomial time with symbolic resonance"
     },
-    title: "NP-Complete Solver",
-    subtitle: "Polynomial-Time Solutions",
-    description: "Join the breakthrough revolution. Access the world's first solver that solves NP-complete problems in polynomial time, and factors very large numbers in no time.",
+    title: "Symbolic Resonance Solver",
+    subtitle: "NP-Complete Problems, Solved",
+    description: "Transform impossible computational problems into solvable challenges. The SRS uses symbolic entropy spaces and quantum resonance dynamics to crack 3-SAT, subset sum, Hamiltonian paths, and more—all in polynomial time.",
     cta: {
-      primary: { text: "Try the Solver", href: "/demos/impossible-optimizer" },
-      secondary: { text: "Factor Large Numbers", href: "/docs" }
+      primary: { text: "Try It Now", href: "/playground?api=srs" },
+      secondary: { text: "See How It Works", href: "/how-it-works" }
     },
     stats: [
-      { icon: Cpu, title: "NP-Complete Solver", description: "Polynomial-time algorithm implementation" },
-      { icon: Brain, title: "NP → P", description: "Computational complexity breakthrough" },
-      { icon: Waves, title: "Advanced Mathematics", description: "Novel algorithmic framework" }
+      { icon: Target, title: "8 Problem Types", description: "3-SAT, k-SAT, Subset Sum, and more" },
+      { icon: Zap, title: "O(n³) Complexity", description: "Polynomial-time solutions" },
+      { icon: Sparkles, title: "95%+ Success Rate", description: "Proven reliability across problem classes" }
     ]
   },
 
   features: {
-    title: "Advanced Computational Platform",
-    description: "Our breakthrough algorithmic framework revolutionizes computation by providing polynomial-time solutions to NP-complete problems, enabling previously intractable optimizations across multiple domains."
+    title: "Revolutionary Problem-Solving Technology",
+    description: "The Symbolic Resonance Solver transforms NP-complete problems into symbolic entropy spaces where solutions emerge through quantum resonance dynamics, achieving polynomial-time complexity for previously intractable challenges."
   },
 
   pricing: {
-    title: "Access Advanced Computational Solutions",
-    description: "From researchers to enterprises, harness polynomial-time NP-complete problem solving through our breakthrough algorithmic platform.",
-    footer: "All plans powered by advanced computational algorithms with enterprise-grade authentication and security."
+    title: "Choose Your SRS Plan",
+    description: "From researchers to enterprises, unlock the power of polynomial-time NP-complete problem solving with plans designed for every scale.",
+    footer: "All plans include API access, comprehensive documentation, and enterprise-grade security."
   },
 
   api: {

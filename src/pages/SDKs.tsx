@@ -33,15 +33,7 @@ const solution = await client.srs.solve({
   }
 });
 
-// Encode concepts with QSEM
-const vectors = await client.qsem.encode({
-  concepts: ['consciousness', 'resonance', 'quantum']
-});
-
-// Create NLC session
-const session = await client.nlc.createSession({
-  primes: [2, 3, 5, 7]
-});`
+`
     },
     {
       name: "Python",
@@ -67,18 +59,7 @@ solution = await client.srs.solve({
     }
 })
 
-# Run HQE simulation
-simulation = await client.hqe.simulate({
-    'primes': [2, 3, 5, 7, 11],
-    'steps': 256,
-    'lambda': 0.02
-})
-
-# I-Ching oracle consultation
-oracle = await client.iching.evolve({
-    'question': 'What path should I take?',
-    'steps': 7
-})`
+`
     },
     {
       name: "PHP",
@@ -95,19 +76,14 @@ use PsiZero\\Resonance\\Client;
 
 $client = new Client('your-api-key');
 
-// QCR consciousness session
-$session = $client->qcr()->createSession([
-    'modes' => ['analytical', 'creative', 'ethical']
-]);
-
-$observation = $client->qcr()->observe($session['id'], [
-    'prompt' => 'What is the nature of reality?'
-]);
-
-// Unified physics computation
-$gravity = $client->unified()->computeGravity([
-    'observerEntropyReductionRate' => 12.4,
-    'regionEntropyGradient' => 0.002
+// Solve SRS knapsack problem
+$solution = $client->srs()->solve([
+    'problem' => 'knapsack',
+    'spec' => [
+        'weights' => [2, 3, 4, 5],
+        'values' => [3, 4, 5, 6],
+        'capacity' => 5
+    ]
 ]);`
     },
     {
@@ -140,8 +116,6 @@ func main() {
         },
     })
     
-    // QSEM concept resonance
-    resonanceResult, err := client.QSEM.ComputeResonance(ctx, vectors)
 }`
     },
     {
@@ -168,12 +142,7 @@ solution = client.srs.solve(
   }
 )
 
-# NLC message transmission
-session = client.nlc.create_session(primes: [2, 3, 5])
-message = client.nlc.send_message(
-  session.id,
-  content: 'Hello through quantum channel'
-)`
+`
     },
     {
       name: "Java",
@@ -202,14 +171,7 @@ SRSSolution solution = client.srs().solve(
         .build()
 );
 
-// HQE prime eigenstate simulation
-HQEResponse simulation = client.hqe().simulate(
-    HQERequest.builder()
-        .primes(List.of(2, 3, 5, 7))
-        .steps(128)
-        .lambda(0.02)
-        .build()
-);`
+`
     }
   ];
 
@@ -266,7 +228,7 @@ HQEResponse simulation = client.hqe().simulate(
             </h1>
             <p className="text-muted-foreground">
               Official client libraries and community packages to integrate PsiZero Resonance APIs in your favorite programming language.
-              Access all 7 API categories: SRS, HQE, QSEM, NLC, QCR, I-Ching Oracle, and Unified Physics.
+              Access the SRS API for solving NP-complete problems.
             </p>
           </div>
 
@@ -418,7 +380,6 @@ HQEResponse simulation = client.hqe().simulate(
                       <li>2. Install the SDK for your preferred language</li>
                       <li>3. Initialize the client with your API key</li>
                       <li>4. Start with the SRS API for simple problem solving</li>
-                      <li>5. Explore advanced APIs like QSEM and QCR</li>
                     </ol>
                   </div>
                   <div>

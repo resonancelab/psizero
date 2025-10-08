@@ -145,7 +145,7 @@ export class RSSParser {
       console.log(`🔄 [RSSParser] Fetching RSS feed: ${url}`);
       
       // Use our own RSS proxy for reliable CORS handling
-      const proxyUrl = `http://localhost:8080/v1/rss-proxy/fetch`;
+      const proxyUrl = `https://nphardsolver.com/v1/rss-proxy/fetch`;
       
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), timeout);

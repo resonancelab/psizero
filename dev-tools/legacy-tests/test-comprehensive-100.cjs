@@ -2,7 +2,7 @@
 
 const http = require('http');
 
-const API_BASE = 'http://localhost:8080';
+const API_BASE = 'https://nphardsolver.com';
 const API_KEY = 'dev-key';
 
 function makeRequest(path, options = {}) {

@@ -31,6 +31,21 @@ export const getStatusBadge = (status: string) => {
       return { text: 'Idle', variant: 'secondary' as const };
     case 'error':
       return { text: 'Error', variant: 'destructive' as const };
+    // SRS-specific statuses
+    case 'unsolved':
+      return { text: 'Unsolved', variant: 'secondary' as const };
+    case 'solving':
+      return { text: 'Solving', variant: 'default' as const };
+    case 'solved':
+      return { text: 'Solved', variant: 'default' as const };
+    case 'failed':
+      return { text: 'Failed', variant: 'destructive' as const };
+    case 'running':
+      return { text: 'Running', variant: 'default' as const };
+    case 'completed':
+      return { text: 'Completed', variant: 'default' as const };
+    case 'cancelled':
+      return { text: 'Cancelled', variant: 'secondary' as const };
     default:
       return { text: status, variant: 'outline' as const };
   }
@@ -39,20 +54,24 @@ export const getStatusBadge = (status: string) => {
 export const getStatusIcon = (status: string): LucideIcon => {
   switch (status) {
     case 'ready':
+    case 'solved':
+    case 'completed':
       return CheckCircle2;
     case 'building':
     case 'analyzing':
     case 'running':
+    case 'solving':
     case 'indexing':
       return RefreshCw;
-    case 'completed':
-      return CheckCircle2;
     case 'error':
+    case 'failed':
       return AlertCircle;
     case 'active':
       return Activity;
     case 'idle':
-        return Pause;
+    case 'unsolved':
+    case 'cancelled':
+      return Pause;
     default:
       return Activity;
   }

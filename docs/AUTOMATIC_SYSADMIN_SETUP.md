@@ -144,10 +144,10 @@ kubectl create secret generic setup-credentials \
 
 ```bash
 # 1. Check setup status
-curl http://localhost:8080/v1/auth/setup-status
+curl https://nphardsolver.com/v1/auth/setup-status
 
 # 2. Verify sysadmin creation
-curl -X POST http://localhost:8080/v1/auth/login \
+curl -X POST https://nphardsolver.com/v1/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email":"admin@example.com","password":"password123456"}'
 ```

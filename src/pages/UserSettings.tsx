@@ -12,14 +12,15 @@ import { useToast } from '@/hooks/use-toast';
 import PageLayout from '@/components/layout/PageLayout';
 import PasswordChangeDialog from '@/components/PasswordChangeDialog';
 import psiZeroApi from '@/lib/api';
-import { 
-  User, 
-  Bell, 
-  Brain, 
-  Network, 
-  Sparkles, 
-  MessageSquare, 
-  Hexagon, 
+import { featureFlags } from '@/config/features';
+import {
+  User,
+  Bell,
+  Brain,
+  Network,
+  Sparkles,
+  MessageSquare,
+  Hexagon,
   Target,
   Settings,
   Palette,
@@ -27,41 +28,15 @@ import {
 } from 'lucide-react';
 
 interface ServicePreferences {
-  rnet: {
-    defaultMemberRole: 'admin' | 'writer' | 'reader';
-    autoJoinSpaces: boolean;
-    telemetryRate: number;
-    maxConcurrentSpaces: number;
-  };
-  sai: {
-    defaultTrainingEpochs: number;
-    autoSaveInterval: number;
-    preferredPrimeBasis: string;
-    enableCollaborativeTraining: boolean;
-  };
   srs: {
     defaultSolverTimeout: number;
     maxRestarts: number;
     preferredEntropyThreshold: number;
     enableSolutionCaching: boolean;
-  };
-  qllm: {
-    defaultTemperature: number;
-    maxTokens: number;
-    enableResonanceAttention: boolean;
-    conversationRetention: number;
-  };
-  iching: {
-    defaultEvolutionSteps: number;
-    autoSaveConsultations: boolean;
-    enableWisdomAnalytics: boolean;
-    preferredVisualization: string;
-  };
-  qsem: {
-    defaultBasisDimension: number;
-    autoNormalization: boolean;
-    enableResonanceCache: boolean;
-    maxConceptGraphSize: number;
+    defaultProblemType: string;
+    enablePerformanceMetrics: boolean;
+    cacheResultsLocally: boolean;
+    maxSolutionDepth: number;
   };
 }
 
@@ -83,48 +58,22 @@ const UserSettings = () => {
   const [notifications, setNotifications] = useState({
     emailUpdates: true,
     securityAlerts: true,
-    serviceUpdates: true,
+    solverUpdates: true,
     billingAlerts: true,
     collaborationNotifications: true,
     weeklyDigest: false
   });
 
   const [servicePrefs, setServicePrefs] = useState<ServicePreferences>({
-    rnet: {
-      defaultMemberRole: 'writer',
-      autoJoinSpaces: true,
-      telemetryRate: 10,
-      maxConcurrentSpaces: 5
-    },
-    sai: {
-      defaultTrainingEpochs: 100,
-      autoSaveInterval: 10,
-      preferredPrimeBasis: 'ascending',
-      enableCollaborativeTraining: true
-    },
     srs: {
       defaultSolverTimeout: 300,
       maxRestarts: 20,
       preferredEntropyThreshold: 0.95,
-      enableSolutionCaching: true
-    },
-    qllm: {
-      defaultTemperature: 0.7,
-      maxTokens: 2048,
-      enableResonanceAttention: true,
-      conversationRetention: 30
-    },
-    iching: {
-      defaultEvolutionSteps: 7,
-      autoSaveConsultations: true,
-      enableWisdomAnalytics: true,
-      preferredVisualization: 'hexagram'
-    },
-    qsem: {
-      defaultBasisDimension: 2048,
-      autoNormalization: true,
-      enableResonanceCache: true,
-      maxConceptGraphSize: 1000
+      enableSolutionCaching: true,
+      defaultProblemType: '3sat',
+      enablePerformanceMetrics: true,
+      cacheResultsLocally: true,
+      maxSolutionDepth: 1000
     }
   });
 
@@ -374,13 +323,13 @@ const UserSettings = () => {
           </div>
 
           <Tabs defaultValue="profile" className="space-y-6">
-            <TabsList className="grid w-full grid-cols-6">
+            <TabsList className={`grid w-full ${featureFlags.showBilling ? 'grid-cols-6' : 'grid-cols-5'}`}>
               <TabsTrigger value="profile">Profile</TabsTrigger>
               <TabsTrigger value="services">Services</TabsTrigger>
               <TabsTrigger value="notifications">Notifications</TabsTrigger>
               <TabsTrigger value="interface">Interface</TabsTrigger>
               <TabsTrigger value="security">Security</TabsTrigger>
-              <TabsTrigger value="billing">Billing</TabsTrigger>
+              {featureFlags.showBilling && <TabsTrigger value="billing">Billing</TabsTrigger>}
             </TabsList>
 
             <TabsContent value="profile" className="space-y-6">
@@ -471,18 +420,13 @@ const UserSettings = () => {
             </TabsContent>
 
             <TabsContent value="services" className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {renderServiceSettings('rnet', Network, 'Resonance Network', 'Collaborative space and real-time synchronization preferences')}
-                {renderServiceSettings('sai', Brain, 'Symbolic AI', 'Training and symbolic engine configuration defaults')}
-                {renderServiceSettings('srs', Target, 'Symbolic Resonance Solver', 'NP-complete problem solving preferences')}
-                {renderServiceSettings('qllm', MessageSquare, 'Quantum Language Model', 'Language processing and generation settings')}
-                {renderServiceSettings('iching', Hexagon, 'I-Ching Oracle', 'Divination and wisdom consultation preferences')}
-                {renderServiceSettings('qsem', Sparkles, 'Quantum Semantics', 'Semantic analysis and vector encoding settings')}
+              <div className="grid grid-cols-1 gap-6">
+                {renderServiceSettings('srs', Target, 'Symbolic Resonance Solver', 'Configure default settings for the NP-complete problem solver')}
               </div>
               
               <div className="pt-4">
                 <Button onClick={handleServicePrefsSave} className="bg-gradient-to-r from-purple-600 to-pink-600">
-                  Save Service Preferences
+                  Save Solver Preferences
                 </Button>
               </div>
             </TabsContent>
@@ -509,10 +453,10 @@ const UserSettings = () => {
                           <p className="text-sm text-muted-foreground">
                             {key === 'emailUpdates' && 'Receive general updates about your account'}
                             {key === 'securityAlerts' && 'Get notified about security-related activities'}
-                            {key === 'serviceUpdates' && 'Receive news about service improvements and features'}
+                            {key === 'solverUpdates' && 'Receive news about solver improvements and new problem types'}
                             {key === 'billingAlerts' && 'Get notified about billing and payment issues'}
-                            {key === 'collaborationNotifications' && 'Notifications when others share data with you'}
-                            {key === 'weeklyDigest' && 'Weekly summary of your activity across all services'}
+                            {key === 'collaborationNotifications' && 'Notifications when others share solver configurations with you'}
+                            {key === 'weeklyDigest' && 'Weekly summary of your solver usage and performance'}
                           </p>
                         </div>
                         <Switch
@@ -636,6 +580,7 @@ const UserSettings = () => {
               </Card>
             </TabsContent>
 
+            {featureFlags.showBilling && (
             <TabsContent value="billing" className="space-y-6">
               <Card>
                 <CardHeader>
@@ -679,7 +624,7 @@ const UserSettings = () => {
                             <span className="text-sm">0 requests</span>
                           </div>
                           <div className="flex justify-between">
-                            <span className="text-sm text-muted-foreground">Most Used Service</span>
+                            <span className="text-sm text-muted-foreground">Most Used Problem Type</span>
                             <span className="text-sm">None</span>
                           </div>
                           <div className="flex justify-between">
@@ -707,6 +652,7 @@ const UserSettings = () => {
                 </CardContent>
               </Card>
             </TabsContent>
+            )}
           </Tabs>
 
           <div className="mt-8 pt-8 border-t">

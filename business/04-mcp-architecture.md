@@ -172,7 +172,7 @@ interface Insight {
 data_sources:
   psizero_api:
     type: "REST API"
-    endpoint: "https://api.psizero.dev"
+    endpoint: "https://nphardsolver.com"
     auth: "bearer_token"
     refresh_interval: "1_minute"
     

@@ -72,7 +72,8 @@ local_resource(
     deps=['./src', './package.json'],
     labels=['frontend'],
     links=['http://localhost:5173'],
-    resource_deps=['psizero-api'],
+    # Remove resource_deps - frontend can start independently
+    # resource_deps=['psizero-api'],
 )
 
 # API Documentation (requires swag to be installed: go install github.com/swaggo/swag/cmd/swag@latest)
@@ -119,7 +120,7 @@ local_resource(
     'health-check',
     cmd='''
     echo "Checking services health..."
-    curl -f http://localhost:8080/health || echo "API not healthy"
+    curl -f https://nphardsolver.com/health || echo "API not healthy"
     curl -f http://localhost:5173 || echo "Frontend not healthy"
     ''',
     labels=['monitoring'],
@@ -132,8 +133,8 @@ print("""
 🚀 PsiZero Resonance Platform - Local Development Environment
 
 Services will be available at:
-- PsiZero App (Frontend & API): http://localhost:8080
-- API Docs: http://localhost:8080/docs
+- PsiZero App (Frontend & API): https://nphardsolver.com
+- API Docs: https://nphardsolver.com/docs
 - PostgreSQL: localhost:5432
 - Redis: localhost:6379
 

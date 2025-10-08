@@ -9,6 +9,7 @@ import { Separator } from '@/components/ui/separator';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import PasswordChangeDialog from '@/components/PasswordChangeDialog';
+import { featureFlags } from '@/config/features';
 import { User, Mail, Lock, Bell } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 
@@ -25,7 +26,7 @@ const Account = () => {
   const [notifications, setNotifications] = useState({
     emailUpdates: true,
     securityAlerts: true,
-    productUpdates: false,
+    solverUpdates: false,
     billingAlerts: true
   });
 
@@ -54,11 +55,11 @@ const Account = () => {
       description="Manage your account information and preferences."
     >
       <Tabs defaultValue="profile" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className={`grid w-full ${featureFlags.showBilling ? 'grid-cols-4' : 'grid-cols-3'}`}>
           <TabsTrigger value="profile">Profile</TabsTrigger>
           <TabsTrigger value="security">Security</TabsTrigger>
           <TabsTrigger value="notifications">Notifications</TabsTrigger>
-          <TabsTrigger value="billing">Billing</TabsTrigger>
+          {featureFlags.showBilling && <TabsTrigger value="billing">Billing</TabsTrigger>}
         </TabsList>
 
         <TabsContent value="profile" className="space-y-6">
@@ -188,13 +189,13 @@ const Account = () => {
                     <h4 className="font-medium">
                       {key === 'emailUpdates' && 'Email Updates'}
                       {key === 'securityAlerts' && 'Security Alerts'}
-                      {key === 'productUpdates' && 'Product Updates'}
+                      {key === 'solverUpdates' && 'Solver Updates'}
                       {key === 'billingAlerts' && 'Billing Alerts'}
                     </h4>
                     <p className="text-sm text-muted-foreground">
                       {key === 'emailUpdates' && 'Receive updates about your account via email'}
                       {key === 'securityAlerts' && 'Get notified about security-related activities'}
-                      {key === 'productUpdates' && 'Receive news about new features and updates'}
+                      {key === 'solverUpdates' && 'Receive news about solver improvements and new problem types'}
                       {key === 'billingAlerts' && 'Get notified about billing and payment issues'}
                     </p>
                   </div>
@@ -216,6 +217,7 @@ const Account = () => {
           </StandardCard>
         </TabsContent>
 
+        {featureFlags.showBilling && (
         <TabsContent value="billing" className="space-y-6">
           <StandardCard
             title="Billing Information"
@@ -231,6 +233,7 @@ const Account = () => {
             </div>
           </StandardCard>
         </TabsContent>
+        )}
       </Tabs>
 
       <div className="mt-8 pt-8 border-t">

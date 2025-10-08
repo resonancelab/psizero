@@ -26,7 +26,6 @@ export const productionProxyConfig: ProxyConfig = {
   enabled: true,
   baseUrl: '/api/proxy',
   endpoints: {
-    hqe: '/api/proxy/hqe',
     qsem: '/api/proxy/qsem',
     iching: '/api/proxy/iching',
     nlc: '/api/proxy/nlc',
@@ -45,13 +44,12 @@ export const productionProxyConfig: ProxyConfig = {
 // Development proxy configuration
 export const developmentProxyConfig: ProxyConfig = {
   enabled: false,
-  baseUrl: 'https://sandbox.psizero.dev',
+  baseUrl: 'https://sandbox.nphardsolver.com',
   endpoints: {
-    hqe: 'https://sandbox.psizero.dev/v1/hqe',
-    qsem: 'https://sandbox.psizero.dev/v1/qsem',
-    iching: 'https://sandbox.psizero.dev/v1/iching',
-    nlc: 'https://sandbox.psizero.dev/v1/nlc',
-    unified: 'https://sandbox.psizero.dev/v1/unified'
+    qsem: 'https://sandbox.nphardsolver.com/v1/qsem',
+    iching: 'https://sandbox.nphardsolver.com/v1/iching',
+    nlc: 'https://sandbox.nphardsolver.com/v1/nlc',
+    unified: 'https://sandbox.nphardsolver.com/v1/unified'
   },
   rateLimit: {
     requests: 100,
@@ -169,7 +167,7 @@ export const getProxyConfig = (): ProxyConfig => {
  * Environment Variables for Production:
  *
  * # API Configuration
- * REACT_APP_API_BASE_URL=https://api.psizero.dev
+ * REACT_APP_API_BASE_URL=https://nphardsolver.com/v1
  * REACT_APP_API_PROXY_ENABLED=true
  *
  * # Rate Limiting

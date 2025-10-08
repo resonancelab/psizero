@@ -13,9 +13,9 @@ info:
     - Unified resonance physics (observer-capacity/gravity model)
 
 servers:
-  - url: https://api.psizero.dev
+  - url: https://nphardsolver.com
     description: Production
-  - url: https://sandbox.psizero.dev
+  - url: https://sandbox.nphardsolver.com
     description: Sandbox
 
 tags:
@@ -44,7 +44,7 @@ components:
       description: Client Credentials flow (for enterprises)
       flows:
         clientCredentials:
-          tokenUrl: https://auth.psizero.dev/oauth/token
+          tokenUrl: https://auth.nphardsolver.com/oauth/token
           scopes:
             platform.read: Read access
             platform.write: Write/access compute

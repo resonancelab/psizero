@@ -1,264 +1,200 @@
-import { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { DashboardPage } from "@/components/layout/StandardPage";
 import { StandardCard, StatCard } from "@/components/ui/StandardCard";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
-import { Switch } from "@/components/ui/switch";
-import { Slider } from "@/components/ui/slider";
-import { useToast } from "@/hooks/use-toast";
+import { Badge } from "@/components/ui/badge";
 import {
   Cpu,
   Plus,
-  Play,
-  Pause,
-  Square,
-  Upload,
-  Download,
   Settings,
-  Eye,
-  Edit,
-  Trash2,
-  BarChart3,
-  TrendingUp,
-  Clock,
-  Zap,
-  Database,
   FileText,
-  Activity,
-  CheckCircle2,
-  AlertCircle,
-  RefreshCw,
-  Target,
-  Users,
-  Sparkles,
-  LineChart,
-  PieChart,
-  Monitor,
-  Puzzle,
-  Calculator,
-  Timer,
   Award,
-  Layers,
-  Network,
-  Binary,
-  Gauge,
-  Beaker,
-  GitBranch,
-  Hash,
-  Package,
-  LucideIcon
+  AlertCircle,
+  Loader2,
+  BarChart3,
+  TrendingUp
 } from 'lucide-react';
 
-import { ProblemInstance, SolverConfig, SolveJob, SolutionHistory } from '@/types/srs';
-import { getStatusBadge, getStatusIcon, getDifficultyBadge, getProblemTypeIcon, getAlgorithmIcon } from './utils';
-import React from 'react';
+import { ProblemInstance } from '@/types/srs';
+import { useSRSData } from './srs/hooks/useSRSData';
+import { useProblemFormValidation, useConfigFormValidation } from './srs/hooks/useFormValidation';
+import { useSRSSolver } from './srs/hooks/useSRSSolver';
+import { CreateProblemDialog } from './srs/components/CreateProblemDialog';
+import { CreateConfigDialog } from './srs/components/CreateConfigDialog';
+import { ProblemCard } from './srs/components/ProblemCard';
+import { ConfigCard } from './srs/components/ConfigCard';
+import { JobCard } from './srs/components/JobCard';
+import { SolutionCard } from './srs/components/SolutionCard';
+import { FormData as ProblemFormData, ConfigFormData } from './srs/types';
+import { getAlgorithmIcon } from './utils';
 
 const SRSManagement = () => {
-  const { toast } = useToast();
-  const [problems, setProblems] = useState<ProblemInstance[]>([]);
-  const [configs, setConfigs] = useState<SolverConfig[]>([]);
-  const [solveJobs, setSolveJobs] = useState<SolveJob[]>([]);
-  const [solutionHistory, setSolutionHistory] = useState<SolutionHistory[]>([]);
   const [selectedProblem, setSelectedProblem] = useState<ProblemInstance | null>(null);
   const [showCreateProblemDialog, setShowCreateProblemDialog] = useState(false);
   const [showCreateConfigDialog, setShowCreateConfigDialog] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [activeTab, setActiveTab] = useState('problems');
 
-  useEffect(() => {
-    const mockProblems: ProblemInstance[] = [
-      {
-        id: 'problem_1',
-        name: 'European Cities TSP',
-        type: 'TSP',
-        description: 'Traveling salesman problem with 50 European cities',
-        size: 50,
-        difficulty: 'medium',
-        createdAt: '2024-01-15T10:00:00Z',
-        status: 'solved',
-        bestSolution: {
-          value: 12847.5,
-          time: 1234,
-          algorithm: 'quantum_annealing',
-          solvedAt: '2024-01-20T14:30:00Z'
-        },
-        attempts: 15
-      },
-      {
-        id: 'problem_2',
-        name: 'Large SAT Instance',
-        type: 'SAT',
-        description: '3-SAT problem with 1000 variables and 4200 clauses',
-        size: 1000,
-        difficulty: 'hard',
-        createdAt: '2024-01-12T08:15:00Z',
-        status: 'solving',
-        attempts: 8
-      },
-    ];
-    const mockConfigs: SolverConfig[] = [
-      {
-        id: 'config_1',
-        name: 'Fast Quantum Annealer',
-        description: 'Optimized for quick solutions with good quality',
-        algorithm: 'quantum_annealing',
+  // Data management hook
+  const {
+    problems,
+    configs,
+    solveJobs,
+    solutionHistory,
+    isLoading,
+    error,
+    createProblem,
+    createConfig,
+    updateProblem,
+    deleteProblem,
+    deleteConfig,
+    createJob,
+    updateJob,
+    addSolution
+  } = useSRSData();
+
+  // Problem form validation hook
+  const problemFormInitialData: ProblemFormData = {
+    problemName: '',
+    problemType: '',
+    problemDesc: '',
+    problemSize: '',
+    problemData: null
+  };
+
+  const problemFormValidation = useProblemFormValidation(problemFormInitialData);
+
+  // Config form validation hook
+  const configFormInitialData: ConfigFormData = {
+    configName: '',
+    algorithm: '',
+    configDesc: '',
+    maxIterations: '1000',
+    timeout: '300',
+    temperature: 1.0,
+    coolingRate: 0.95,
+    populationSize: 100,
+    mutationRate: 0.1
+  };
+
+  const configFormValidation = useConfigFormValidation(configFormInitialData);
+
+  // Solver hook
+  const { startSolving, stopSolving } = useSRSSolver({
+    problems,
+    configs,
+    jobs: solveJobs,
+    createJob,
+    updateJob,
+    updateProblem,
+    addSolution
+  });
+
+  // Event handlers
+  const handleCreateProblem = async () => {
+    if (!problemFormValidation.validate()) {
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await createProblem({
+        name: problemFormValidation.formData.problemName,
+        type: problemFormValidation.formData.problemType as ProblemInstance['type'],
+        description: problemFormValidation.formData.problemDesc || undefined,
+        size: parseInt(problemFormValidation.formData.problemSize),
+        difficulty: 'medium', // Default to medium since it's removed from the form
+        status: 'unsolved',
+        attempts: 0,
+        createdAt: new Date().toISOString(),
+        id: `problem_${Date.now()}`
+      });
+      problemFormValidation.reset();
+      setShowCreateProblemDialog(false);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleCreateConfig = async () => {
+    if (!configFormValidation.validate()) {
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await createConfig({
+        id: `config_${Date.now()}`,
+        name: configFormValidation.formData.configName,
+        description: configFormValidation.formData.configDesc || undefined,
+        algorithm: configFormValidation.formData.algorithm as 'quantum_annealing' | 'simulated_annealing' | 'genetic_algorithm' | 'branch_bound' | 'hybrid',
         parameters: {
-          maxIterations: 1000,
-          temperature: 100.0,
-          coolingRate: 0.95,
+          maxIterations: parseInt(configFormValidation.formData.maxIterations),
+          temperature: configFormValidation.formData.temperature,
+          coolingRate: configFormValidation.formData.coolingRate,
+          populationSize: configFormValidation.formData.populationSize,
+          mutationRate: configFormValidation.formData.mutationRate,
           primeBasisSize: 17,
           resonanceThreshold: 0.85
         },
         isActive: true,
-        createdAt: '2024-01-10T09:00:00Z',
+        createdAt: new Date().toISOString(),
         performance: {
-          avgSolveTime: 847,
-          successRate: 0.78,
-          problemsSolved: 23
+          avgSolveTime: 0,
+          successRate: 0,
+          problemsSolved: 0
         }
-      },
-    ];
-    const mockJobs: SolveJob[] = [
-      {
-        id: 'job_1',
-        problemId: 'problem_2',
-        problemName: 'Large SAT Instance',
-        configId: 'config_1',
-        configName: 'Fast Quantum Annealer',
-        status: 'running',
-        progress: 67,
-        startTime: '2024-01-20T15:30:00Z',
-        estimatedCompletion: '25 minutes',
-        currentValue: 3847,
-        bestValue: 4200,
-        iterations: 670,
-        maxIterations: 1000
-      }
-    ];
-    const mockHistory: SolutionHistory[] = [
-      {
-        id: 'solution_1',
-        problemId: 'problem_1',
-        problemName: 'European Cities TSP',
-        algorithm: 'quantum_annealing',
-        value: 12847.5,
-        time: 1234,
-        iterations: 890,
-        solvedAt: '2024-01-20T14:30:00Z',
-        parameters: { temperature: 100, coolingRate: 0.95 }
-      },
-    ];
-    setProblems(mockProblems);
-    setConfigs(mockConfigs);
-    setSolveJobs(mockJobs);
-    setSolutionHistory(mockHistory);
-    setSelectedProblem(mockProblems[0]);
-    setIsLoading(false);
-  }, []);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setSolveJobs(prevJobs =>
-        prevJobs.map(job => {
-          if (job.status === 'running') {
-            const newProgress = Math.min(100, job.progress + Math.random() * 3);
-            const newIterations = Math.floor((newProgress / 100) * job.maxIterations);
-            return {
-              ...job,
-              progress: newProgress,
-              iterations: newIterations,
-              currentValue: job.currentValue ? job.currentValue + Math.random() * 10 - 5 : undefined
-            };
-          }
-          return job;
-        })
-      );
-
-      setProblems(prevProblems =>
-        prevProblems.map(problem => {
-          const activeJob = solveJobs.find(job => job.problemId === problem.id && job.status === 'running');
-          if (activeJob) {
-            return { ...problem, status: 'solving' as const };
-          }
-          return problem;
-        })
-      );
-    }, 3000);
-
-    return () => clearInterval(interval);
-  }, [solveJobs]);
-
-  const handleCreateProblem = () => {
-    toast({
-      title: "Feature Coming Soon",
-      description: "Problem instance creation wizard will be available in the next update.",
-    });
-    setShowCreateProblemDialog(false);
-  };
-
-  const handleCreateConfig = () => {
-    toast({
-      title: "Feature Coming Soon",
-      description: "Solver configuration wizard will be available in the next update.",
-    });
-    setShowCreateConfigDialog(false);
-  };
-
-  const handleStartSolving = (problemId: string, configId: string) => {
-    const problem = problems.find(p => p.id === problemId);
-    const config = configs.find(c => c.id === configId);
-    
-    if (problem && config) {
-      const newJob: SolveJob = {
-        id: `job_${Date.now()}`,
-        problemId,
-        problemName: problem.name,
-        configId,
-        configName: config.name,
-        status: 'running',
-        progress: 0,
-        startTime: new Date().toISOString(),
-        iterations: 0,
-        maxIterations: config.parameters.maxIterations
-      };
-      
-      setSolveJobs(prev => [...prev, newJob]);
-      setProblems(prev => prev.map(p => 
-        p.id === problemId ? { ...p, status: 'solving' as const } : p
-      ));
-      
-      toast({
-        title: "Solving Started",
-        description: `Started solving ${problem.name} with ${config.name}`,
       });
+      configFormValidation.reset();
+      setShowCreateConfigDialog(false);
+      // Switch to Solvers tab to show the newly created config
+      setActiveTab('solvers');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  const handleStopSolving = (jobId: string) => {
-    setSolveJobs(prev => prev.map(job =>
-      job.id === jobId ? { ...job, status: 'cancelled' as const } : job
-    ));
-    toast({
-      title: "Solving Stopped",
-      description: "The solving process has been cancelled.",
-    });
+  const handleSolveProblem = async (problemId: string) => {
+    const defaultConfig = configs.find(c => c.isActive);
+    if (!defaultConfig) {
+      return;
+    }
+    await startSolving(problemId, defaultConfig.id);
   };
 
-  const handleDeleteProblem = (problemId: string) => {
-    setProblems(prev => prev.filter(p => p.id !== problemId));
-    toast({
-      title: "Problem Deleted",
-      description: "Problem instance has been permanently removed.",
-      variant: "destructive"
-    });
-  };
+  // Loading and error states
+  if (isLoading) {
+    return (
+      <DashboardPage
+        title="SRS Management"
+        description="Solve NP-complete problems using quantum-enhanced symbolic resonance algorithms."
+      >
+        <div className="flex items-center justify-center h-64">
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        </div>
+      </DashboardPage>
+    );
+  }
 
+  if (error) {
+    return (
+      <DashboardPage
+        title="SRS Management"
+        description="Solve NP-complete problems using quantum-enhanced symbolic resonance algorithms."
+      >
+        <StandardCard
+          title="Error Loading Data"
+          icon={AlertCircle}
+          badge={{ text: 'Error', variant: 'destructive' }}
+        >
+          <p className="text-muted-foreground mb-4">{error}</p>
+          <Button onClick={() => window.location.reload()}>Reload Page</Button>
+        </StandardCard>
+      </DashboardPage>
+    );
+  }
 
   return (
     <DashboardPage
@@ -266,179 +202,45 @@ const SRSManagement = () => {
       description="Solve NP-complete problems using quantum-enhanced symbolic resonance algorithms."
       actions={
         <div className="flex items-center gap-4">
-          <Dialog open={showCreateConfigDialog} onOpenChange={setShowCreateConfigDialog}>
-            <DialogTrigger asChild>
-              <Button variant="outline">
-                <Settings className="h-4 w-4 mr-2" />
-                New Solver Config
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl">
-              <DialogHeader>
-                <DialogTitle>Create Solver Configuration</DialogTitle>
-                <DialogDescription>
-                  Configure a new solving algorithm with optimization parameters
-                </DialogDescription>
-              </DialogHeader>
-              <div className="space-y-6 py-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="configName">Configuration Name</Label>
-                    <Input id="configName" placeholder="Enter config name" />
-                  </div>
-                  <div>
-                    <Label htmlFor="algorithm">Algorithm Type</Label>
-                    <Select>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select algorithm" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="quantum_annealing">Quantum Annealing</SelectItem>
-                        <SelectItem value="genetic_algorithm">Genetic Algorithm</SelectItem>
-                        <SelectItem value="simulated_annealing">Simulated Annealing</SelectItem>
-                        <SelectItem value="branch_bound">Branch & Bound</SelectItem>
-                        <SelectItem value="hybrid">Hybrid Approach</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                
-                <div>
-                  <Label htmlFor="configDesc">Description</Label>
-                  <Textarea id="configDesc" placeholder="Describe the configuration" />
-                </div>
-
-                <div className="space-y-4">
-                  <Label>Algorithm Parameters</Label>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label htmlFor="maxIterations">Max Iterations</Label>
-                      <Input id="maxIterations" type="number" placeholder="1000" />
-                    </div>
-                    <div>
-                      <Label htmlFor="temperature">Initial Temperature</Label>
-                      <Input id="temperature" type="number" placeholder="100.0" />
-                    </div>
-                    <div>
-                      <Label htmlFor="coolingRate">Cooling Rate</Label>
-                      <div className="pt-2">
-                        <Slider defaultValue={[0.95]} max={1} min={0.8} step={0.01} />
-                      </div>
-                    </div>
-                    <div>
-                      <Label htmlFor="primeBasis">Prime Basis Size</Label>
-                      <Select>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select size" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="17">17</SelectItem>
-                          <SelectItem value="19">19</SelectItem>
-                          <SelectItem value="23">23</SelectItem>
-                          <SelectItem value="29">29</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="flex justify-end gap-2">
-                <Button variant="outline" onClick={() => setShowCreateConfigDialog(false)}>
-                  Cancel
-                </Button>
-                <Button onClick={handleCreateConfig}>
-                  Create Configuration
-                </Button>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={showCreateProblemDialog} onOpenChange={setShowCreateProblemDialog}>
-            <DialogTrigger asChild>
-              <Button className="bg-gradient-to-r from-violet-600 to-purple-600">
-                <Plus className="h-4 w-4 mr-2" />
-                New Problem
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl">
-              <DialogHeader>
-                <DialogTitle>Create Problem Instance</DialogTitle>
-                <DialogDescription>
-                  Define a new NP-complete problem to solve
-                </DialogDescription>
-              </DialogHeader>
-              <div className="space-y-6 py-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="problemName">Problem Name</Label>
-                    <Input id="problemName" placeholder="Enter problem name" />
-                  </div>
-                  <div>
-                    <Label htmlFor="problemType">Problem Type</Label>
-                    <Select>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select type" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="TSP">Traveling Salesman</SelectItem>
-                        <SelectItem value="SAT">Boolean Satisfiability</SelectItem>
-                        <SelectItem value="KNAPSACK">Knapsack Problem</SelectItem>
-                        <SelectItem value="GRAPH_COLORING">Graph Coloring</SelectItem>
-                        <SelectItem value="MAX_CLIQUE">Maximum Clique</SelectItem>
-                        <SelectItem value="SUBSET_SUM">Subset Sum</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                
-                <div>
-                  <Label htmlFor="problemDesc">Description</Label>
-                  <Textarea id="problemDesc" placeholder="Describe the problem instance" />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="problemSize">Problem Size</Label>
-                    <Input id="problemSize" type="number" placeholder="100" />
-                  </div>
-                  <div>
-                    <Label htmlFor="difficulty">Difficulty</Label>
-                    <Select>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select difficulty" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="easy">Easy</SelectItem>
-                        <SelectItem value="medium">Medium</SelectItem>
-                        <SelectItem value="hard">Hard</SelectItem>
-                        <SelectItem value="extreme">Extreme</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-
-                <div>
-                  <Label htmlFor="problemData">Problem Data</Label>
-                  <Input id="problemData" type="file" accept=".json,.txt,.csv" />
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Upload problem data in JSON, TXT, or CSV format
-                  </p>
-                </div>
-              </div>
-              <div className="flex justify-end gap-2">
-                <Button variant="outline" onClick={() => setShowCreateProblemDialog(false)}>
-                  Cancel
-                </Button>
-                <Button onClick={handleCreateProblem}>
-                  Create Problem
-                </Button>
-              </div>
-            </DialogContent>
-          </Dialog>
+          <Button variant="outline" onClick={() => setShowCreateConfigDialog(true)}>
+            <Settings className="h-4 w-4 mr-2" />
+            New Solver Config
+          </Button>
+          <Button 
+            className="bg-gradient-to-r from-violet-600 to-purple-600"
+            onClick={() => setShowCreateProblemDialog(true)}
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            New Problem
+          </Button>
         </div>
       }
     >
-      <Tabs defaultValue="problems" className="space-y-6">
+      <CreateProblemDialog
+        open={showCreateProblemDialog}
+        onOpenChange={setShowCreateProblemDialog}
+        formData={problemFormValidation.formData}
+        formErrors={problemFormValidation.errors}
+        isSubmitting={isSubmitting}
+        onFormChange={(field, value) => {
+          problemFormValidation.setFormData(prev => ({ ...prev, [field]: value }));
+        }}
+        onSubmit={handleCreateProblem}
+      />
+
+      <CreateConfigDialog
+        open={showCreateConfigDialog}
+        onOpenChange={setShowCreateConfigDialog}
+        formData={configFormValidation.formData}
+        formErrors={configFormValidation.errors}
+        isSubmitting={isSubmitting}
+        onFormChange={(field, value) => {
+          configFormValidation.setFormData(prev => ({ ...prev, [field]: value }));
+        }}
+        onSubmit={handleCreateConfig}
+      />
+
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="problems">Problems</TabsTrigger>
           <TabsTrigger value="solvers">Solvers</TabsTrigger>
@@ -450,101 +252,35 @@ const SRSManagement = () => {
         <TabsContent value="problems" className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
             {problems.map((problem) => (
-              <StandardCard
+              <ProblemCard
                 key={problem.id}
-                title={problem.name}
-                description={problem.description || 'No description provided'}
-                icon={getStatusIcon(problem.status)}
-                badge={getStatusBadge(problem.status)}
-                clickable
-                onClick={() => setSelectedProblem(problem)}
-              >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      {React.createElement(getProblemTypeIcon(problem.type), { className: "h-4 w-4" })}
-                      <Badge variant="outline">{problem.type}</Badge>
-                    </div>
-                    <Badge variant={getDifficultyBadge(problem.difficulty).variant}>{getDifficultyBadge(problem.difficulty).text}</Badge>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4 text-sm">
-                    <div>
-                      <p className="text-muted-foreground">Size</p>
-                      <p className="font-semibold">{problem.size}</p>
-                    </div>
-                    <div>
-                      <p className="text-muted-foreground">Attempts</p>
-                      <p className="font-semibold">{problem.attempts}</p>
-                    </div>
-                  </div>
-                  {problem.bestSolution && (
-                    <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                      <p className="text-xs text-muted-foreground">Best Solution</p>
-                      <p className="font-semibold text-green-700 dark:text-green-400">
-                        {problem.bestSolution.value.toLocaleString()}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {problem.bestSolution.time}ms • {problem.bestSolution.algorithm}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </StandardCard>
+                problem={problem}
+                onSolve={handleSolveProblem}
+                onDelete={deleteProblem}
+                onViewDetails={setSelectedProblem}
+              />
             ))}
           </div>
+          {problems.length === 0 && (
+            <StandardCard title="No Problems">
+              <div className="text-center py-8">
+                <Cpu className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                <p className="text-muted-foreground">
+                  No problems defined yet. Create a new problem to get started.
+                </p>
+              </div>
+            </StandardCard>
+          )}
         </TabsContent>
 
         <TabsContent value="solvers" className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {configs.map((config) => (
-              <StandardCard
+              <ConfigCard
                 key={config.id}
-                title={config.name}
-                description={config.description || 'No description provided'}
-                icon={getAlgorithmIcon(config.algorithm)}
-                badge={{ text: config.isActive ? 'Active' : 'Inactive', variant: config.isActive ? 'default' : 'secondary' }}
-              >
-                <div className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4 text-sm">
-                    <div>
-                      <p className="text-muted-foreground">Algorithm</p>
-                      <p className="font-semibold capitalize">{config.algorithm.replace('_', ' ')}</p>
-                    </div>
-                    <div>
-                      <p className="text-muted-foreground">Max Iterations</p>
-                      <p className="font-semibold">{config.parameters.maxIterations.toLocaleString()}</p>
-                    </div>
-                    <div>
-                      <p className="text-muted-foreground">Success Rate</p>
-                      <p className="font-semibold">{(config.performance.successRate * 100).toFixed(1)}%</p>
-                    </div>
-                    <div>
-                      <p className="text-muted-foreground">Problems Solved</p>
-                      <p className="font-semibold">{config.performance.problemsSolved}</p>
-                    </div>
-                  </div>
-                  <div className="p-3 bg-muted rounded-lg">
-                    <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div className="flex justify-between">
-                        <span>Temperature:</span>
-                        <span className="font-medium">{config.parameters.temperature}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span>Cooling Rate:</span>
-                        <span className="font-medium">{config.parameters.coolingRate}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span>Prime Basis:</span>
-                        <span className="font-medium">{config.parameters.primeBasisSize}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span>Resonance:</span>
-                        <span className="font-medium">{config.parameters.resonanceThreshold}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </StandardCard>
+                config={config}
+                onDelete={deleteConfig}
+              />
             ))}
           </div>
         </TabsContent>
@@ -552,28 +288,11 @@ const SRSManagement = () => {
         <TabsContent value="jobs" className="space-y-6">
           <div className="space-y-4">
             {solveJobs.map((job) => (
-              <StandardCard
+              <JobCard
                 key={job.id}
-                title={job.problemName}
-                description={`Using ${job.configName} • Started ${new Date(job.startTime).toLocaleString()}`}
-                badge={getStatusBadge(job.status)}
-              >
-                <div className="space-y-4">
-                  <div>
-                    <div className="flex justify-between text-sm mb-2">
-                      <span>Solving Progress</span>
-                      <span>{job.iterations}/{job.maxIterations} iterations</span>
-                    </div>
-                    <Progress value={job.progress} />
-                  </div>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <StatCard title="Progress" value={`${job.progress.toFixed(1)}%`} />
-                    <StatCard title="Iterations" value={job.iterations} />
-                    <StatCard title="Current Value" value={job.currentValue?.toFixed(1) || 'N/A'} />
-                    <StatCard title="Best Value" value={job.bestValue?.toFixed(1) || 'N/A'} />
-                  </div>
-                </div>
-              </StandardCard>
+                job={job}
+                onStop={stopSolving}
+              />
             ))}
             {solveJobs.length === 0 && (
               <StandardCard title="No Active Jobs">
@@ -591,30 +310,10 @@ const SRSManagement = () => {
         <TabsContent value="history" className="space-y-6">
           <div className="space-y-4">
             {solutionHistory.map((solution) => (
-              <StandardCard
+              <SolutionCard
                 key={solution.id}
-                title={solution.problemName}
-                description={`Solved on ${new Date(solution.solvedAt).toLocaleString()} • ${solution.time}ms`}
-                icon={Award}
-                badge={{ text: solution.algorithm.replace('_', ' '), variant: 'outline' }}
-              >
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <StatCard title="Solution Value" value={solution.value.toLocaleString()} />
-                  <StatCard title="Solve Time" value={`${solution.time}ms`} />
-                  <StatCard title="Iterations" value={solution.iterations} />
-                  <StatCard title="Algorithm" value="" icon={getAlgorithmIcon(solution.algorithm)} />
-                </div>
-                <div className="mt-4 p-3 bg-muted rounded-lg">
-                  <p className="text-sm text-muted-foreground mb-2">Algorithm Parameters:</p>
-                  <div className="flex flex-wrap gap-2">
-                    {Object.entries(solution.parameters).map(([key, value]) => (
-                      <Badge key={key} variant="secondary" className="text-xs">
-                        {key}: {typeof value === 'number' ? value.toFixed(2) : String(value)}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              </StandardCard>
+                solution={solution}
+              />
             ))}
             {solutionHistory.length === 0 && (
               <StandardCard title="No Solution History">
@@ -632,7 +331,11 @@ const SRSManagement = () => {
         <TabsContent value="analytics" className="space-y-6">
           {selectedProblem && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <StandardCard title="Problem Statistics" icon={BarChart3} description={`Performance metrics for ${selectedProblem.name}`}>
+              <StandardCard 
+                title="Problem Statistics" 
+                icon={BarChart3} 
+                description={`Performance metrics for ${selectedProblem.name}`}
+              >
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 gap-4">
                     <StatCard title="Problem Size" value={selectedProblem.size} />
@@ -657,7 +360,11 @@ const SRSManagement = () => {
                 </div>
               </StandardCard>
 
-              <StandardCard title="Solver Performance" icon={TrendingUp} description="Algorithm comparison and efficiency metrics">
+              <StandardCard 
+                title="Solver Performance" 
+                icon={TrendingUp} 
+                description="Algorithm comparison and efficiency metrics"
+              >
                 <div className="space-y-4">
                   {configs.filter(c => c.isActive).map((config) => (
                     <div key={config.id} className="p-3 border rounded-lg">
@@ -681,6 +388,16 @@ const SRSManagement = () => {
                 </div>
               </StandardCard>
             </div>
+          )}
+          {!selectedProblem && (
+            <StandardCard title="Analytics">
+              <div className="text-center py-8">
+                <BarChart3 className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                <p className="text-muted-foreground">
+                  Select a problem to view detailed analytics.
+                </p>
+              </div>
+            </StandardCard>
           )}
         </TabsContent>
       </Tabs>

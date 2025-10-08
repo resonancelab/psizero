@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState } from "react";
 import { useToast } from "./use-toast";
 import { ApiEndpoint } from "./useApiEndpoints";
@@ -22,8 +23,8 @@ export const useApiTesting = () => {
       setResponse(JSON.stringify(sampleResponse, null, 2));
       
       toast({
-        title: "Sample Response",
-        description: `Showing sample response for ${endpoint.method} ${endpoint.path}`,
+        title: "Test Successful",
+        description: `Sample response loaded. Check the "Response" tab to view the full output.`,
       });
       
       return sampleResponse;

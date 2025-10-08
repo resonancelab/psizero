@@ -3,7 +3,7 @@
  */
 
 // API Configuration
-const API_BASE = 'http://localhost:8080';
+const API_BASE = 'https://nphardsolver.com';
 const API_KEY = 'dev-key';
 const SPACE_NAME = 'quaternionic-communication-global';
 

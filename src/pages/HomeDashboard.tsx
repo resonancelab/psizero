@@ -119,10 +119,10 @@ const HomeDashboard = () => {
       description="Manage your quantum computing services and monitor your activity across the PsiZero platform."
       stats={
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <StatCard title="Total API Calls" value={isLoading ? '...' : (usageStats?.totalCalls?.toLocaleString() || '647')} description="This month" />
+          <StatCard title="Total API Calls" value={isLoading ? '...' : (usageStats?.totalCalls?.toLocaleString() || '0')} description="This month" />
           <StatCard title="Active Services" value={serviceStats.filter(s => s.stats.status === 'active').length} description="Currently running" />
-          <StatCard title="Success Rate" value={isLoading ? '...' : `${usageStats?.successRate || 99.2}%`} description="Last 30 days" />
-          <StatCard title="Collaboration" value={12} description="Shared projects" />
+          <StatCard title="Success Rate" value={isLoading ? '...' : `${usageStats?.successRate || 0}%`} description="Last 30 days" />
+          <StatCard title="Collaboration" value={isLoading ? '...' : '0'} description="Shared projects" />
         </div>
       }
     >
@@ -223,9 +223,11 @@ const HomeDashboard = () => {
             </div>
             
             <div className="pt-4">
-              <Button variant="outline" className="w-full">
-                View All Activity
-                <ChevronRight className="h-4 w-4 ml-2" />
+              <Button variant="outline" className="w-full" asChild>
+                <Link to="/activity">
+                  View All Activity
+                  <ChevronRight className="h-4 w-4 ml-2" />
+                </Link>
               </Button>
             </div>
           </StandardCard>
@@ -237,39 +239,14 @@ const HomeDashboard = () => {
               <div className="space-y-4">
                 <div>
                   <div className="flex justify-between text-sm mb-2">
-                    <span>QLLM</span>
-                    <span>41%</span>
+                    <span>SRS (Symbolic Resonance Solver)</span>
+                    <span>100%</span>
                   </div>
-                  <Progress value={41} className="h-2" />
+                  <Progress value={100} className="h-2" />
                 </div>
-                <div>
-                  <div className="flex justify-between text-sm mb-2">
-                    <span>SAI</span>
-                    <span>24%</span>
-                  </div>
-                  <Progress value={24} className="h-2" />
-                </div>
-                <div>
-                  <div className="flex justify-between text-sm mb-2">
-                    <span>RNET</span>
-                    <span>18%</span>
-                  </div>
-                  <Progress value={18} className="h-2" />
-                </div>
-                <div>
-                  <div className="flex justify-between text-sm mb-2">
-                    <span>QSEM</span>
-                    <span>12%</span>
-                  </div>
-                  <Progress value={12} className="h-2" />
-                </div>
-                <div>
-                  <div className="flex justify-between text-sm mb-2">
-                    <span>Others</span>
-                    <span>5%</span>
-                  </div>
-                  <Progress value={5} className="h-2" />
-                </div>
+                <p className="text-sm text-muted-foreground mt-4">
+                  All API usage is currently focused on the Symbolic Resonance Solver service.
+                </p>
               </div>
             </StandardCard>
 
@@ -281,17 +258,17 @@ const HomeDashboard = () => {
                     <span className="font-medium">Excellent Performance</span>
                   </div>
                   <p className="text-sm text-green-600 dark:text-green-500 mt-1">
-                    Your QLLM models are running 15% faster than average
+                    Your SRS solver is running optimally with fast response times
                   </p>
                 </div>
                 
                 <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
                   <div className="flex items-center gap-2 text-blue-700 dark:text-blue-400">
                     <TrendingUp className="h-4 w-4" />
-                    <span className="font-medium">Collaboration Growth</span>
+                    <span className="font-medium">Usage Growth</span>
                   </div>
                   <p className="text-sm text-blue-600 dark:text-blue-500 mt-1">
-                    Your RNET spaces have 3x more activity this month
+                    SRS API usage has increased significantly this month
                   </p>
                 </div>
                 

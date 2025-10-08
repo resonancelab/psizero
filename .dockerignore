@@ -8,7 +8,7 @@ README.md
 coverage
 .coverage
 .eslintcache
-dist
+
 .DS_Store
 *.log
 .vscode

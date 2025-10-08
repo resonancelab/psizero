@@ -16,19 +16,22 @@ class ApiAuthService {
   /**
    * Set API key and configuration
    */
-  setApiKey(key: string, environment: 'production' | 'sandbox' | 'local' = 'local'): void {
+  setApiKey(key: string, environment: 'production' | 'sandbox' | 'local' = 'production'): void {
     this.apiKey = key;
     
-    // Detect local development environment
+    // Check if running on localhost
     const isLocalDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
     
+    // Use environment variable if set, otherwise detect from hostname
     let baseUrl: string;
-    if (isLocalDev || environment === 'local') {
-      baseUrl = 'http://localhost:8080/v1'; // Local backend with API version path
-    } else if (environment === 'production') {
-      baseUrl = 'https://api.psizero.dev/v1';
+    const envBaseUrl = import.meta.env.VITE_API_BASE_URL;
+    
+    if (envBaseUrl) {
+      // Use the environment variable (from .env.production or .env.local)
+      baseUrl = envBaseUrl;
     } else {
-      baseUrl = 'https://sandbox.psizero.dev/v1';
+      // Fallback to hostname detection if no env var
+      baseUrl = 'https://nphardsolver.com/v1';
     }
     
     console.log('🔑 setApiKey called:', {
@@ -36,13 +39,14 @@ class ApiAuthService {
       environment,
       isLocalDev,
       hostname: window.location.hostname,
+      envBaseUrl,
       selectedBaseUrl: baseUrl
     });
     
     this.config = {
       key,
       baseUrl,
-      environment: isLocalDev ? 'local' : environment
+      environment: envBaseUrl ? environment : (isLocalDev ? 'local' : environment)
     };
 
     // Update API client
@@ -231,7 +235,9 @@ class ApiAuthService {
       if (!jwtToken) {
         console.log('🔓 [ensureDemoApiKey] No JWT session available - enabling demo mode with fallback key');
         // For demos, we don't require login - use a special demo key
-        this.setApiKey('pk_live_e1c38ae8_demo_key_for_testing', 'local');
+        // Default to production unless running on localhost
+        const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        this.setApiKey('pk_live_e1c38ae8_demo_key_for_testing', isLocalhost ? 'local' : 'production');
         return { success: true };
       }
       
@@ -282,8 +288,9 @@ class ApiAuthService {
         keyPreview: `${newApiKey.substring(0, 10)}...`
       });
       
-      // Set the API key automatically (invisible to user) - use local environment
-      this.setApiKey(newApiKey, 'local');
+      // Set the API key automatically (invisible to user) - detect environment from hostname
+      const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      this.setApiKey(newApiKey, isLocalhost ? 'local' : 'production');
       
       return { success: true };
     } catch (error) {
@@ -322,6 +329,11 @@ class ApiAuthService {
           console.log('🏠 Local development detected - overriding stored baseURL with localhost');
           this.config.baseUrl = 'http://localhost:8080/v1';
           this.config.environment = 'local';
+        } else {
+          // Ensure production uses correct URL
+          console.log('🌐 Production environment detected - using production API');
+          this.config.baseUrl = 'https://nphardsolver.com/v1';
+          this.config.environment = 'production';
         }
 
         console.log('📦 Loading from storage:', {

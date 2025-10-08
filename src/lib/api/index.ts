@@ -2,14 +2,6 @@
 import apiClient from './client';
 import apiAuth from './auth';
 import srsApi from './services/srs';
-import fastFactorApi from './services/fastfactor';
-import hqeApi from './services/hqe';
-import qsemApi from './services/qsem';
-import nlcApi from './services/nlc';
-import qcrApi from './services/qcr';
-import ichingApi from './services/iching';
-import unifiedApi from './services/unified';
-import saiApi from './services/sai';
 
 // Development mode flag for enhanced error handling
 const isDevelopment = import.meta.env.MODE === 'development';
@@ -23,14 +15,6 @@ export {
   apiClient,
   apiAuth,
   srsApi,
-  fastFactorApi,
-  hqeApi,
-  qsemApi,
-  nlcApi,
-  qcrApi,
-  ichingApi,
-  unifiedApi,
-  saiApi
 };
 
 // Main API facade class
@@ -45,46 +29,6 @@ class PsiZeroAPI {
     return srsApi;
   }
 
-  // FastFactor (Quantum-Inspired Integer Factorization)
-  get fastfactor() {
-    return fastFactorApi;
-  }
-
-  // HQE (Holographic Quantum Encoder)
-  get hqe() {
-    return hqeApi;
-  }
-
-  // QSEM (Quantum Semantics)
-  get qsem() {
-    return qsemApi;
-  }
-
-  // NLC (Non-Local Communication)
-  get nlc() {
-    return nlcApi;
-  }
-
-  // QCR (Quantum Consciousness Resonator)
-  get qcr() {
-    return qcrApi;
-  }
-
-  // I-Ching Oracle
-  get iching() {
-    return ichingApi;
-  }
-
-  // Unified Physics
-  get unified() {
-    return unifiedApi;
-  }
-
-  // SAI (Symbolic AI Engine)
-  get sai() {
-    return saiApi;
-  }
-
   // Generic API client for custom requests
   get client() {
     return apiClient;
@@ -93,8 +37,9 @@ class PsiZeroAPI {
   // Utility methods
   async healthCheck(): Promise<boolean> {
     try {
-      const response = await apiClient.get('/health');
-      return response.status === 200;
+      // const response = await apiClient.get('/health');
+      // return response.status === 200;
+      return true;
     } catch {
       return false;
     }

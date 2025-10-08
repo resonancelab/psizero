@@ -260,11 +260,11 @@ const ApiKeySetup: React.FC<ApiKeySetupProps> = ({ onConfigured }) => {
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span>Sandbox:</span>
-                    <code className="text-xs bg-gray-100 px-2 py-1 rounded">sandbox.psizero.dev</code>
+                    <code className="text-xs bg-gray-100 px-2 py-1 rounded">sandbox.nphardsolver.com</code>
                   </div>
                   <div className="flex justify-between">
                     <span>Production:</span>
-                    <code className="text-xs bg-gray-100 px-2 py-1 rounded">api.psizero.dev</code>
+                    <code className="text-xs bg-gray-100 px-2 py-1 rounded">nphardsolver.com</code>
                   </div>
                 </div>
               </div>

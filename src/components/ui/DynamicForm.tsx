@@ -142,6 +142,7 @@ export function DynamicForm<T extends FieldValues>({
               {fieldConfig.type === 'text' || fieldConfig.type === 'email' || fieldConfig.type === 'password' || fieldConfig.type === 'number' ? (
                 <Input
                   {...field}
+                  value={field.value ?? ''}
                   type={fieldConfig.type}
                   placeholder={fieldConfig.placeholder}
                   disabled={fieldConfig.disabled || isDisabled}
@@ -149,6 +150,7 @@ export function DynamicForm<T extends FieldValues>({
               ) : fieldConfig.type === 'textarea' ? (
                 <Textarea
                   {...field}
+                  value={field.value ?? ''}
                   placeholder={fieldConfig.placeholder}
                   disabled={fieldConfig.disabled || isDisabled}
                 />
@@ -192,17 +194,18 @@ export function DynamicForm<T extends FieldValues>({
                 <div className="flex flex-wrap gap-2">
                   <Input
                     {...field}
+                    value={field.value ?? ''}
                     placeholder="Add tags separated by commas..."
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ',') {
                         e.preventDefault();
-                        const value = (field.value as string) + ',';
+                        const value = ((field.value as string) || '') + ',';
                         field.onChange(value);
                       }
                     }}
                     disabled={fieldConfig.disabled || isDisabled}
                   />
-                  {(field.value as string).split(',').filter(tag => tag.trim()).map((tag, index) => (
+                  {((field.value as string) || '').split(',').filter(tag => tag.trim()).map((tag, index) => (
                     <Badge key={index} variant="secondary" className="flex items-center gap-1">
                       {tag.trim()}
                       <button

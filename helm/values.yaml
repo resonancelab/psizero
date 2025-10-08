@@ -1,18 +1,19 @@
-# Default values for Reson.net Helm chart
+# Default values for PsiZero Helm chart
 
 # Global settings
 global:
-  imageRegistry: ""
+  imageRegistry: "" # e.g., "docker.io/your-username"
   imagePullSecrets: []
-  storageClass: ""
+  storageClass: "linode-block-storage" # Default for LKE
+  domain: "symbolicresonancecollapse.com"
 
-# Reson.net application settings
-resonet:
+# API application settings
+api:
   enabled: true
-  replicaCount: 3
+  replicaCount: 2
 
   image:
-    repository: resonet/resonet
+    repository: "psizero-api" # Will be prefixed with global.imageRegistry
     tag: "latest"
     pullPolicy: IfNotPresent
 
@@ -32,201 +33,79 @@ resonet:
 
   autoscaling:
     enabled: true
-    minReplicas: 3
-    maxReplicas: 20
-    targetCPUUtilizationPercentage: 70
-    targetMemoryUtilizationPercentage: 80
-    customMetrics:
-      - type: Pods
-        pods:
-          metric:
-            name: resonet_coherence_level
-          target:
-            type: AverageValue
-            averageValue: "0.8"
-      - type: Pods
-        pods:
-          metric:
-            name: resonet_requests_per_second
-          target:
-            type: AverageValue
-            averageValue: "100"
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 80
 
-  config:
-    server:
-      port: 8080
-      host: "0.0.0.0"
-    logging:
-      level: "info"
-    quaternionic:
-      dimension: 256
-      maxPrimeLimit: 10000
-    resonance:
-      maxIterations: 5000
-
+  # Production configuration will be loaded from secrets
+  config: {}
   secrets:
-    jwtSecret: "change-me-in-production"
-    encryptionKey: "change-me-32-bytes-key"
-    databaseUrl: "postgres://resonet:password@postgresql:5432/resonet"
-    redisUrl: "redis://redis:6379"
+    jwtSecret: "" # Populated by the deploy script
+    databaseUrl: "" # Populated by the deploy script
 
-# PostgreSQL settings
-postgresql:
+# Frontend application settings
+frontend:
   enabled: true
-  auth:
-    postgresPassword: "change-me"
-    username: "resonet"
-    password: "change-me"
-    database: "resonet"
-  architecture: standalone
-  primary:
-    persistence:
-      enabled: true
-      size: 100Gi
-    resources:
-      limits:
-        cpu: 500m
-        memory: 1Gi
-      requests:
-        cpu: 250m
-        memory: 512Mi
+  replicaCount: 2
 
-# Redis settings
-redis:
-  enabled: true
-  auth:
-    password: "change-me"
-  architecture: standalone
-  master:
-    persistence:
-      enabled: true
-      size: 20Gi
-    resources:
-      limits:
-        cpu: 200m
-        memory: 256Mi
-      requests:
-        cpu: 100m
-        memory: 128Mi
+  image:
+    repository: "psizero-frontend" # Will be prefixed with global.imageRegistry
+    tag: "latest"
+    pullPolicy: IfNotPresent
 
-# Prometheus monitoring
-prometheus:
-  enabled: true
-  server:
-    persistentVolume:
-      enabled: true
-      size: 50Gi
-    resources:
-      limits:
-        cpu: 500m
-        memory: 2Gi
-      requests:
-        cpu: 250m
-        memory: 1Gi
-    retention: "200h"
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 80
 
-# Grafana dashboard
-grafana:
-  enabled: true
-  adminPassword: "admin"
-  persistence:
-    enabled: true
-    size: 10Gi
   resources:
     limits:
       cpu: 200m
-      memory: 512Mi
+      memory: 128Mi
     requests:
       cpu: 100m
-      memory: 256Mi
+      memory: 64Mi
 
-# Ingress settings
+# Ingress settings for Nginx
 ingress:
   enabled: true
   className: "nginx"
   annotations:
-    nginx.ingress.kubernetes.io/rewrite-target: /
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
     cert-manager.io/cluster-issuer: "letsencrypt-prod"
   hosts:
-    - host: api.resonet.io
+    - host: "symbolicresonancecollapse.com" # Will be replaced by global.domain
       paths:
+        - path: /v1/
+          pathType: Prefix
+          service:
+            name: api
+            port: 80
         - path: /
           pathType: Prefix
-    - host: grafana.resonet.io
-      paths:
-        - path: /
-          pathType: Prefix
+          service:
+            name: frontend
+            port: 80
   tls:
-    - secretName: resonet-tls
+    - secretName: psizero-tls
       hosts:
-        - api.resonet.io
-        - grafana.resonet.io
+        - "symbolicresonancecollapse.com" # Will be replaced by global.domain
 
-# Network policies
-networkPolicy:
-  enabled: true
+# PostgreSQL settings (using Linode's managed service, so this is disabled)
+postgresql:
+  enabled: false
 
-# Resource quotas
-resourceQuota:
-  enabled: true
-  requests:
-    cpu: "4"
-    memory: 8Gi
-  limits:
-    cpu: "8"
-    memory: 16Gi
+# Redis settings (can be enabled if needed)
+redis:
+  enabled: false
+
+# Monitoring (can be enabled later)
+prometheus:
+  enabled: false
+grafana:
+  enabled: false
 
 # Service accounts
 serviceAccount:
   create: true
   annotations: {}
-  name: resonet-service-account
-
-# Pod security context
-podSecurityContext:
-  runAsUser: 1001
-  runAsGroup: 1001
-  fsGroup: 1001
-
-# Security context
-securityContext:
-  allowPrivilegeEscalation: false
-  readOnlyRootFilesystem: true
-  runAsNonRoot: true
-  runAsUser: 1001
-
-# Node selector
-nodeSelector: {}
-
-# Tolerations
-tolerations: []
-
-# Affinity
-affinity:
-  podAntiAffinity:
-    preferredDuringSchedulingIgnoredDuringExecution:
-    - weight: 100
-      podAffinityTerm:
-        labelSelector:
-          matchExpressions:
-          - key: app.kubernetes.io/name
-            operator: In
-            values:
-            - resonet
-        topologyKey: kubernetes.io/hostname
-
-# Additional volumes
-extraVolumes: []
-
-# Additional volume mounts
-extraVolumeMounts: []
-
-# Additional environment variables
-extraEnvVars: []
-
-# Additional secrets
-extraSecrets: {}
-
-# Additional configmaps
-extraConfigMaps: {}
+  name: ""

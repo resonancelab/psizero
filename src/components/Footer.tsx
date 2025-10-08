@@ -1,39 +1,21 @@
 import { Link } from "react-router-dom";
-import { 
-  Atom, 
-  Mail, 
-  Github, 
-  Twitter, 
-  Linkedin, 
-  MapPin, 
+import {
+  Atom,
+  Mail,
+  Github,
+  Twitter,
+  Linkedin,
+  MapPin,
   Phone,
   ExternalLink,
   Brain,
-  Sparkles,
-  Globe,
-  Eye,
-  Hexagon,
-  Gauge,
-  Building,
-  MessageSquare,
-  Network,
-  Zap,
-  Bot
+  Sparkles
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { siteConfig } from "@/config/siteConfig";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
-
-  const apiLinks = [
-    { name: "SRS", path: "/apis/srs", icon: Brain, description: "Symbolic Resonance Solver" },
-    { name: "HQE", path: "/apis/hqe", icon: Atom, description: "Holographic Quantum Encoder" },
-    { name: "QSEM", path: "/apis/qsem", icon: Sparkles, description: "Quantum Semantics" },
-    { name: "QLLM", path: "/apis/qllm", icon: MessageSquare, description: "Quantum Language Model" },
-    { name: "NLC", path: "/apis/nlc", icon: Globe, description: "Non-Local Communication" },
-    { name: "QCR", path: "/apis/qcr", icon: Eye, description: "Quantum Consciousness" }
-  ];
 
   const resourceLinks = [
     { name: "Documentation", path: "/docs" },
@@ -47,7 +29,6 @@ const Footer = () => {
   const platformLinks = [
     { name: "Playground", path: "/playground" },
     { name: "Dashboard", path: "/dashboard" },
-    { name: "Demos", path: "/demos" },
     { name: "Patents", path: "/patents" },
     { name: "Getting Started", path: "/getting-started" },
     { name: "SDK Downloads", path: "/sdks" }
@@ -72,7 +53,7 @@ const Footer = () => {
     <footer className="bg-background border-t">
       <div className="container mx-auto px-4 py-16">
         {/* Main Footer Content */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
           
           {/* Company Info */}
           <div className="lg:col-span-2">
@@ -113,24 +94,6 @@ const Footer = () => {
                 </a>
               ))}
             </div>
-          </div>
-
-          {/* API Services */}
-          <div>
-            <h3 className="font-semibold text-foreground mb-4">API Services</h3>
-            <ul className="space-y-3">
-              {apiLinks.map((api) => (
-                <li key={api.name}>
-                  <Link
-                    to={api.path}
-                    className="text-sm text-muted-foreground hover:text-api-secondary transition-colors flex items-center space-x-2"
-                  >
-                    <api.icon className="h-3 w-3" />
-                    <span>{api.name}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
           </div>
 
           {/* Resources */}

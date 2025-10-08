@@ -56,7 +56,7 @@ cd psizero
 docker-compose up -d
 
 # Check health
-curl http://localhost:8080/health
+curl https://nphardsolver.com/health
 
 # View Grafana dashboard
 open http://localhost:3000

@@ -158,8 +158,8 @@ const Security = () => {
 
   return (
     <StandardPage
-      title="PsiZero Resonance Security"
-      description="Manage your API keys, OAuth2 enterprise credentials, two-factor authentication, and security preferences."
+      title="Symbolic Resonance Solver Security"
+      description="Manage your API keys, OAuth2 enterprise credentials, two-factor authentication, and security preferences for the SRS platform."
     >
       <div className="grid gap-6">
         <StandardCard
@@ -197,7 +197,7 @@ const Security = () => {
                     <span className="font-medium">Token Endpoint</span>
                   </div>
                   <code className="text-sm bg-muted p-2 rounded block break-all">
-                    https://auth.psizero.dev/oauth/token
+                    https://auth.nphardsolver.com/oauth/token
                   </code>
                 </div>
               </div>
@@ -208,7 +208,7 @@ const Security = () => {
               <div className="bg-gray-900 text-gray-100 p-4 rounded-lg text-sm">
                 <pre>{`// OAuth2 Client Credentials Flow
 const getAccessToken = async () => {
-  const response = await fetch('https://auth.psizero.dev/oauth/token', {
+  const response = await fetch('https://auth.nphardsolver.com/oauth/token', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
@@ -217,7 +217,7 @@ const getAccessToken = async () => {
       grant_type: 'client_credentials',
       client_id: 'your_client_id',
       client_secret: 'your_client_secret',
-      scope: 'platform.read platform.write'
+      scope: 'srs.read srs.write'
     })
   });
   
@@ -226,7 +226,7 @@ const getAccessToken = async () => {
 };
 
 // Using the token for API calls
-const apiResponse = await fetch('https://api.psizero.dev/v1/srs/solve', {
+const apiResponse = await fetch('https://nphardsolver.com/v1/srs/solve', {
   method: 'POST',
   headers: {
     'Authorization': \`Bearer \${access_token}\`,
@@ -246,20 +246,20 @@ const apiResponse = await fetch('https://api.psizero.dev/v1/srs/solve', {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-3 border rounded-lg">
                 <div className="flex items-center justify-between mb-1">
-                  <code className="text-sm font-medium">platform.read</code>
+                  <code className="text-sm font-medium">srs.read</code>
                   <Badge variant="secondary">Read</Badge>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Read access to all API endpoints, usage metrics, and account information
+                  Read access to solver results, usage metrics, and account information
                 </p>
               </div>
               <div className="p-3 border rounded-lg">
                 <div className="flex items-center justify-between mb-1">
-                  <code className="text-sm font-medium">platform.write</code>
+                  <code className="text-sm font-medium">srs.write</code>
                   <Badge variant="default">Write</Badge>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Full access including compute operations, session management, and configuration
+                  Full access including solver operations, problem submission, and configuration
                 </p>
               </div>
             </div>
@@ -308,10 +308,10 @@ const apiResponse = await fetch('https://api.psizero.dev/v1/srs/solve', {
                 <h4 className="font-semibold">Session-Based</h4>
               </div>
               <div className="space-y-2 text-sm">
-                <p><strong>Best for:</strong> NLC, QCR stateful APIs</p>
+                <p><strong>Best for:</strong> Interactive solver sessions</p>
                 <p><strong>Security:</strong> Enhanced</p>
                 <p><strong>Expiration:</strong> Session-based</p>
-                <p><strong>Scope:</strong> API-specific</p>
+                <p><strong>Scope:</strong> Solver-specific</p>
               </div>
             </div>
           </div>

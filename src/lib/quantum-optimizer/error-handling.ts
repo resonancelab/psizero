@@ -115,24 +115,6 @@ export class OptimizationErrorHandler {
     });
 
     // QSEM fallback: use classical simulation
-    this.fallbackStrategies.set('qsem_resonance', async () => {
-      return {
-        method: 'classical_fallback',
-        resonance: Math.random() * 0.5 + 0.5, // Mock reasonable values
-        fallback: true,
-        message: 'Using classical approximation'
-      };
-    });
-
-    // HQE fallback: use deterministic heuristic
-    this.fallbackStrategies.set('hqe_simulate', async () => {
-      return {
-        method: 'heuristic_fallback',
-        result: 'partial_solution',
-        fallback: true,
-        message: 'Using deterministic heuristic'
-      };
-    });
   }
 
   logError(error: OptimizationError): void {
@@ -431,20 +413,6 @@ export const DEFAULT_STRATEGIES: Record<string, ErrorRecoveryStrategy> = {
     fallbackMethod: 'greedy_nearest_neighbor',
     gracefulDegradation: true
   },
-  qsem_resonance: {
-    maxRetries: 2,
-    retryDelay: 1500,
-    backoffMultiplier: 2,
-    fallbackMethod: 'classical_simulation',
-    gracefulDegradation: true
-  },
-  hqe_simulate: {
-    maxRetries: 3,
-    retryDelay: 1000,
-    backoffMultiplier: 2,
-    fallbackMethod: 'deterministic_heuristic',
-    gracefulDegradation: true
-  }
 };
 
 export default {
